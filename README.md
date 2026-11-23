@@ -114,10 +114,23 @@ The synthetic numbers are random. Never read them as business figures.
 | 6. Streamlit UI | `app.py` |
 | 7. Dynamic lever generation | `scenario_engine.py` + `app.py` |
 | 8. Baseline vs scenario dashboard | `app.py` |
+| 9. CIRCUIT grounded explanation | `circuit_client.py` + `app.py` |
 
 Aggregation is pushed into Snowflake, so the four extracts are roughly
 530k / 16k / 53k / 54k rows rather than millions of line-level rows. The whole
 pipeline runs on a laptop.
+
+### Optional CIRCUIT explanation
+
+After scenario calculation, the dashboard can send aggregate metrics and
+attribution to a configured CIRCUIT endpoint and display its grounded response
+under the four business lenses. CIRCUIT failure never changes or hides the
+local numerical result. See `docs/09_CIRCUIT_API_INTEGRATION.md`. A standalone
+connection probe is available after its endpoint and token constants are set:
+
+```powershell
+python scripts/test_circuit_connection.py
+```
 
 ## Models — one `.pkl` each
 

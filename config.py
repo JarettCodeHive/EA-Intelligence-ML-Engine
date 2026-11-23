@@ -87,6 +87,26 @@ SNOWFLAKE = {
 }
 
 # --------------------------------------------------------------------------
+# CIRCUIT grounded-explanation API
+# --------------------------------------------------------------------------
+# The endpoint schema and authentication method must be confirmed with the
+# Cisco CIRCUIT team.  Values remain strings here and are validated by the
+# client so a malformed optional setting cannot break model execution.
+CIRCUIT = {
+    "api_url": os.environ.get("CIRCUIT_API_URL", ""),
+    "api_token": os.environ.get("CIRCUIT_API_TOKEN", ""),
+    "api_key": os.environ.get("CIRCUIT_API_KEY", ""),
+    "auth_header": os.environ.get("CIRCUIT_AUTH_HEADER", "Authorization"),
+    "auth_scheme": os.environ.get("CIRCUIT_AUTH_SCHEME", "Bearer"),
+    "api_key_header": os.environ.get("CIRCUIT_API_KEY_HEADER", "X-API-Key"),
+    "timeout_seconds": os.environ.get("CIRCUIT_TIMEOUT_SECONDS", "30"),
+    "verify_ssl": os.environ.get("CIRCUIT_VERIFY_SSL", "true"),
+    "data_source": os.environ.get("CIRCUIT_DATA_SOURCE", ""),
+    "metadata_filter_json": os.environ.get("CIRCUIT_METADATA_FILTER_JSON", ""),
+    "extra_headers_json": os.environ.get("CIRCUIT_EXTRA_HEADERS_JSON", ""),
+}
+
+# --------------------------------------------------------------------------
 # Source objects
 # --------------------------------------------------------------------------
 TBL_BOOKINGS = "CPS_DB.CPS_CPSBIAPOC_WI.EA_ALC_BOOKINGS_POSTOA_FINANCE_DATA"

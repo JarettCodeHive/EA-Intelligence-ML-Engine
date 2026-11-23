@@ -21,6 +21,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import config as C
+from circuit_client import (
+    CircuitClient,
+    CircuitError,
+    build_scenario_payload,
+    payload_fingerprint,
+)
 from scenario_engine import LEVERS, LEVER_ORDER, ScenarioEngine, parse_prompt
 
 st.set_page_config(
@@ -40,6 +46,11 @@ NEG = "#cf222e"
 @st.cache_resource(show_spinner="Loading baselines and models ...")
 def get_engine() -> ScenarioEngine:
     return ScenarioEngine(load_models=True)
+
+
+@st.cache_resource(show_spinner=False)
+def get_circuit_client() -> CircuitClient:
+    return CircuitClient()
 
 
 @st.cache_data(show_spinner=False)
@@ -92,6 +103,53 @@ def fmt_delta(v: float, kind: str) -> str:
     if kind == "ratio":
         return "{:+.2f} pp".format(v * 100)
     return "{:+,.0f}".format(v)
+
+
+def render_lens_metrics(result: dict, metric_fragments) -> None:
+    """Repeat the relevant locked model values alongside a lens explanation."""
+    metrics = [
+        metric
+        for metric in result["metrics"]
+        if any(fragment in metric["metric"] for fragment in metric_fragments)
+    ]
+    if not metrics:
+        st.metric("Numeric result", "Not available")
+        return
+    columns = st.columns(len(metrics))
+    for column, metric in zip(columns, metrics):
+        column.metric(
+            metric["metric"],
+            fmt_value(metric["scenario"], metric["format"]),
+            fmt_delta(metric["absolute_impact"], metric["format"]),
+        )
+        column.caption(
+            "Baseline {}".format(
+                fmt_value(metric["baseline"], metric["format"])
+            )
+        )
+
+
+def render_circuit_lens(explanation: dict, lens_id: str) -> None:
+    lens = explanation.get("lenses", {}).get(lens_id, {})
+    text = lens.get("explanation", "")
+    if text:
+        st.markdown(text)
+    else:
+        st.info(
+            "CIRCUIT did not return a separate explanation for this lens. "
+            "Review the overview and sources."
+        )
+    references = lens.get("references", [])
+    if references:
+        labels = []
+        for reference in references:
+            if isinstance(reference, dict):
+                labels.append(
+                    str(reference.get("title") or reference.get("id") or "source")
+                )
+            else:
+                labels.append(str(reference))
+        st.caption("Lens references: {}".format(", ".join(labels)))
 
 
 # --------------------------------------------------------------------------
@@ -423,9 +481,141 @@ if result["attribution"]:
             st.caption(dd["detail"])
 
 # --------------------------------------------------------------------------
+# CIRCUIT grounded business explanation
+# --------------------------------------------------------------------------
+st.subheader("5. Business lens explanation")
+st.caption(
+    "Numerical values below remain the locked output of the local model and "
+    "scenario engine. CIRCUIT supplies business context and references only."
+)
+
+circuit_client = get_circuit_client()
+circuit_payload = build_scenario_payload(prompt, result)
+circuit_fingerprint = payload_fingerprint(circuit_payload)
+
+stored_fingerprint = st.session_state.get("circuit_explanation_fingerprint")
+if stored_fingerprint and stored_fingerprint != circuit_fingerprint:
+    st.session_state.pop("circuit_explanation", None)
+    st.session_state.pop("circuit_explanation_fingerprint", None)
+    st.info(
+        "The scenario changed. Generate a new CIRCUIT explanation for the "
+        "current values."
+    )
+
+if not circuit_client.is_configured:
+    st.info(
+        "CIRCUIT is not configured. Set `CIRCUIT_API_URL` and the required "
+        "authentication environment variables, then restart Streamlit."
+    )
+
+if st.button(
+    "Generate CIRCUIT explanation",
+    type="primary",
+    disabled=not circuit_client.is_configured,
+    help=(
+        "Sends only aggregate scenario metrics, attribution, diagnostics and "
+        "warnings. Customer-level records are not sent."
+    ),
+):
+    try:
+        with st.spinner("Requesting grounded guidance from CIRCUIT ..."):
+            circuit_explanation = circuit_client.explain(circuit_payload)
+        # The normalized fields are sufficient for the UI. Do not retain the
+        # full provider envelope in a cross-rerun Streamlit session.
+        circuit_explanation.pop("raw_response", None)
+        st.session_state["circuit_explanation"] = circuit_explanation
+        st.session_state["circuit_explanation_fingerprint"] = circuit_fingerprint
+    except CircuitError as exc:
+        st.error(
+            "CIRCUIT explanation is unavailable: {}. The numerical scenario "
+            "results above are unaffected.".format(exc)
+        )
+
+circuit_explanation = None
+if (
+    st.session_state.get("circuit_explanation_fingerprint")
+    == circuit_fingerprint
+):
+    circuit_explanation = st.session_state.get("circuit_explanation")
+
+if circuit_explanation:
+    tabs = st.tabs(
+        [
+            "Overview",
+            "Growth",
+            "Discounting",
+            "Customer Value",
+            "Ops Cost & Simplicity",
+            "Sources",
+        ]
+    )
+
+    with tabs[0]:
+        summary = circuit_explanation.get("summary")
+        if summary:
+            st.markdown(summary)
+        assumptions = circuit_explanation.get("assumptions", [])
+        limitations = circuit_explanation.get("limitations", [])
+        if assumptions:
+            st.markdown("**Assumptions**")
+            for assumption in assumptions:
+                st.write("• {}".format(assumption))
+        if limitations:
+            st.markdown("**Limitations**")
+            for limitation in limitations:
+                st.write("• {}".format(limitation))
+
+    with tabs[1]:
+        render_lens_metrics(result, ["Bookings (TCV)"])
+        render_circuit_lens(circuit_explanation, "growth")
+
+    with tabs[2]:
+        render_lens_metrics(result, ["Effective Discount"])
+        render_circuit_lens(circuit_explanation, "discounting")
+
+    with tabs[3]:
+        render_lens_metrics(result, ["Customer Value", "Customers"])
+        render_circuit_lens(circuit_explanation, "customer_value")
+
+    with tabs[4]:
+        st.metric("Numeric result", "Not available")
+        st.caption(
+            "The current data and models do not quantify operating cost or "
+            "simplicity. CIRCUIT must not manufacture a value."
+        )
+        render_circuit_lens(circuit_explanation, "ops_cost_and_simplicity")
+
+    with tabs[5]:
+        references = circuit_explanation.get("references", [])
+        if not references:
+            st.info("CIRCUIT returned no supporting references.")
+        for reference in references:
+            title = reference.get("title") or reference.get("id") or "Source"
+            details = []
+            if reference.get("version"):
+                details.append("version {}".format(reference["version"]))
+            if reference.get("effective_date"):
+                details.append("effective {}".format(reference["effective_date"]))
+            if reference.get("page"):
+                details.append("page/section {}".format(reference["page"]))
+            url = reference.get("url")
+            if url:
+                st.markdown("- [{}]({})".format(title, url))
+            else:
+                st.markdown("- **{}**".format(title))
+            if details:
+                st.caption(" · ".join(details))
+        if circuit_explanation.get("request_id"):
+            st.caption(
+                "CIRCUIT request ID: `{}`".format(
+                    circuit_explanation["request_id"]
+                )
+            )
+
+# --------------------------------------------------------------------------
 # Baseline detail
 # --------------------------------------------------------------------------
-st.subheader("5. Baseline composition — {} (actuals)".format(baseline["quarter_label"]))
+st.subheader("6. Baseline composition — {} (actuals)".format(baseline["quarter_label"]))
 
 b = baseline
 t1, t2, t3 = st.tabs(["Headline", "Cohort & rates", "Model-implied reference"])
@@ -492,7 +682,7 @@ with t3:
 # --------------------------------------------------------------------------
 # Trend
 # --------------------------------------------------------------------------
-st.subheader("6. EA 3.0 history and scenario position")
+st.subheader("7. EA 3.0 history and scenario position")
 
 hist = engine.cache["quarters"]
 qs = engine.available_quarters(include_forward=show_forward)
@@ -540,7 +730,7 @@ with st.expander("Quarterly actuals table"):
 # --------------------------------------------------------------------------
 tm = get_training_metrics()
 if tm:
-    st.subheader("7. Model performance")
+    st.subheader("8. Model performance")
     st.caption(
         "Time-based split: train ≤ {}, validate {}, test {}. Random K-fold is "
         "not used; it would leak future quarters into training.".format(

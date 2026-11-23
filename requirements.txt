@@ -14,3 +14,4 @@ snowflake-connector-python[pandas]==3.12.3
 streamlit==1.39.0
 plotly==5.24.1
 python-dateutil==2.9.0.post0
+requests==2.32.3
