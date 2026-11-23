@@ -1,0 +1,10 @@
+# Local credentials and debugger environment
+.env
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# Local synthetic extraction outputs
+data/mock/
+

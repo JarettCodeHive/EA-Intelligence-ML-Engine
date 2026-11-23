@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Extract: Local mock data",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/01_extract_data.py",
+      "args": ["--mock"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Extract: SQL dry run",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/01_extract_data.py",
+      "args": ["--dry-run"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Extract: Snowflake (full)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/01_extract_data.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Extract: Snowflake (skip validation)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/01_extract_data.py",
+      "args": ["--skip-validation"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# EA 3.0 What-If Scenario Modeling
+# Verified for CPython 3.10 / Windows x64 (all packages ship cp310 win_amd64 wheels)
+#
+#   python -m venv .venv
+#   .venv\Scripts\activate
+#   pip install -r requirements.txt
+
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==17.0.0
+scikit-learn==1.5.2
+joblib==1.4.2
+snowflake-connector-python[pandas]==3.12.3
+streamlit==1.39.0
+plotly==5.24.1
+python-dateutil==2.9.0.post0
