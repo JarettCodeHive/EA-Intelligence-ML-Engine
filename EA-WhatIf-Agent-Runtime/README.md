@@ -38,13 +38,15 @@ Snowflake Cortex Agent
 Plain-language response
 ```
 
-## Setup with `uv`
+## Setup on Linux or WSL
 
 ```bash
 cd EA-WhatIf-Agent-Runtime
-uv venv --python 3.10
+python3.10 -m venv .venv
 source .venv/bin/activate
-uv pip install -e '.[dev]'
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -e .
 ```
 
 Set the values from `.env.example` in the shell or approved secret-management mechanism. The runtime intentionally does not load or commit `.env` files.
@@ -60,6 +62,71 @@ export SNOWFLAKE_WAREHOUSE='CPS_CPSBIAPOC_ETL_WH'
 export SNOWFLAKE_DATABASE='CPS_DB'
 export SNOWFLAKE_SCHEMA='CPS_CPSBIAPOC_BR'
 ```
+
+## Setup in Windows Terminal
+
+Open Windows Terminal and select **PowerShell**. Python 3.10, 3.11 or 3.12 is supported; the commands below use Python 3.10.
+
+```powershell
+cd C:\path\to\EA-WhatIf-Agent-Runtime
+
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+If PowerShell blocks the activation script, allow locally created scripts for the current terminal session and activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+Configure the connection for the current PowerShell session:
+
+```powershell
+$env:SNOWFLAKE_ACCOUNT = 'cisco.us-east-1'
+$env:SNOWFLAKE_USER = 'JARRODRI@CISCO.COM'
+$env:SNOWFLAKE_AUTHENTICATOR = 'externalbrowser'
+$env:SNOWFLAKE_ROLE = 'CPS_CPSBIAPOC_ETL_ROLE'
+$env:SNOWFLAKE_WAREHOUSE = 'CPS_CPSBIAPOC_ETL_WH'
+$env:SNOWFLAKE_DATABASE = 'CPS_DB'
+$env:SNOWFLAKE_SCHEMA = 'CPS_CPSBIAPOC_BR'
+$env:EA_SOURCE_TABLE = 'CPS_DB.CPS_CPSBIAPOC_WI.EA_ALC_BOOKINGS_POSTOA_FINANCE_DATA'
+$env:EA_AGENT_NAME = 'CPS_DB.CPS_CPSBIAPOC_BR.EA_MODEL_TEST'
+$env:EA_ACCOUNT_URL = 'https://cisco.us-east-1.snowflakecomputing.com'
+```
+
+Verify the installation and connections:
+
+```powershell
+python -m pytest
+python scripts\run_query.py
+python scripts\test_agent.py --question 'What can you help me with?'
+```
+
+Run the current scenario from PowerShell:
+
+```powershell
+python scripts\run_term_growth.py
+```
+
+Example with filters, explicit testing assumptions and the Agent explanation:
+
+```powershell
+python scripts\run_term_growth.py `
+  --fiscal-year 2026 `
+  --region Americas `
+  --customer-policy positive_tcv `
+  --customer-count-change-pct 5 `
+  --customer-size-change-pct -2 `
+  --explain
+```
+
+The assumption percentages in this command are illustrative only; they are not historically validated predictions.
 
 ## Verify Snowflake access
 
