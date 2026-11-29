@@ -1,0 +1,15 @@
+{
+  "registry_type": "filters",
+  "registry_version": 1,
+  "items": [
+    {"id": "fiscal_year", "column": "FISCAL_YEAR", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "fiscal_quarter_id", "column": "FISCAL_QUARTER_ID", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "fiscal_period_id", "column": "FISCAL_PERIOD_ID", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "region", "column": "REGION", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "federal", "column": "US_FEDERAL_GOVT_ORDER_FLG", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "country_code", "column": "COUNTRY_CODE", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "product_portfolio", "column": "CX_PRODUCT_PORTFOLIO", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "product_category", "column": "CX_PRODUCT_CATEGORY", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"},
+    {"id": "product", "column": "CX_PRODUCT", "data_type": "string", "operators": ["eq"], "required": false, "approval_status": "approved"}
+  ]
+}

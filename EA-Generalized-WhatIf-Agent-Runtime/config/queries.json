@@ -1,0 +1,15 @@
+{
+  "registry_type": "queries",
+  "registry_version": 1,
+  "items": [
+    {
+      "id": "growth_contract_duration_baseline_v1",
+      "version": 1,
+      "baseline_sql": "growth_contract_duration_baseline.sql",
+      "quality_sql": "growth_contract_duration_quality.sql",
+      "result_grain": "customer-policy aggregate",
+      "read_only": true,
+      "approval_status": "provisional"
+    }
+  ]
+}

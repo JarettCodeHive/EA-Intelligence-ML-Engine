@@ -1,0 +1,38 @@
+{
+  "registry_type": "formulas",
+  "registry_version": 1,
+  "items": [
+    {
+      "id": "duration_value_normalization_v1",
+      "version": 1,
+      "description": "Linearly normalize a monetary value from one duration to another.",
+      "applies_to": {"lens": "growth", "lever": "minimum_contract_duration", "metrics": ["customer_size"]},
+      "required_inputs": ["value_usd", "source_duration_months", "target_duration_months"],
+      "input_units": {"value_usd": "USD", "source_duration_months": "months", "target_duration_months": "months"},
+      "expression": "value_usd / source_duration_months * target_duration_months",
+      "output_unit": "USD",
+      "zero_division": "unavailable",
+      "evidence_type": "calculated",
+      "owner": "EA Finance",
+      "approval_status": "provisional",
+      "effective_date": "2026-01-01",
+      "deprecated": false
+    },
+    {
+      "id": "percentage_adjustment_v1",
+      "version": 1,
+      "description": "Apply an explicitly supplied percentage adjustment to a baseline value.",
+      "applies_to": {"lens": "growth", "lever": "minimum_contract_duration", "metrics": ["number_of_customers", "customer_size"]},
+      "required_inputs": ["baseline_value", "change_percent"],
+      "input_units": {"baseline_value": "any numeric unit", "change_percent": "percent"},
+      "expression": "baseline_value * (1 + change_percent / 100)",
+      "output_unit": "same as baseline_value",
+      "zero_division": "unavailable",
+      "evidence_type": "assumption_based",
+      "owner": "EA Business",
+      "approval_status": "provisional",
+      "effective_date": "2026-01-01",
+      "deprecated": false
+    }
+  ]
+}

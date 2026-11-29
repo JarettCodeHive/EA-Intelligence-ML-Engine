@@ -1,0 +1,26 @@
+{
+  "registry_type": "capabilities",
+  "registry_version": 1,
+  "items": [
+    {
+      "id": "growth_contract_duration",
+      "version": 1,
+      "description": "Analyze Growth impact for a change in minimum contract duration.",
+      "lens": "growth",
+      "lever": "minimum_contract_duration",
+      "supported_metrics": ["number_of_customers", "customer_size"],
+      "allowed_formula_ids": ["duration_value_normalization_v1", "percentage_adjustment_v1"],
+      "required_formula_ids": ["duration_value_normalization_v1"],
+      "formula_roles": {
+        "duration_normalization": "duration_value_normalization_v1",
+        "percentage_adjustment": "percentage_adjustment_v1"
+      },
+      "query_id": "growth_contract_duration_baseline_v1",
+      "customer_policies": ["all_identified", "nonzero_tcv", "positive_tcv"],
+      "default_customer_policy": "all_identified",
+      "duration_tolerance_months": 1.0,
+      "annualization_months": 12.0,
+      "approval_status": "provisional"
+    }
+  ]
+}

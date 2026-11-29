@@ -1,0 +1,28 @@
+{
+  "registry_type": "metrics",
+  "registry_version": 1,
+  "items": [
+    {
+      "id": "number_of_customers",
+      "version": 1,
+      "label": "Number of Customers",
+      "definition": "Distinct eligible customers in the selected population and customer policy.",
+      "unit": "customers",
+      "required_aggregates": ["customer_count"],
+      "evidence_type": "observed",
+      "owner": "EA Business",
+      "approval_status": "provisional"
+    },
+    {
+      "id": "customer_size",
+      "version": 1,
+      "label": "Customer Size",
+      "definition": "Average eligible TCV per distinct eligible customer, with target-term value calculated by an approved duration-normalization formula.",
+      "unit": "USD per customer",
+      "required_aggregates": ["average_tcv_per_customer_usd", "customer_count"],
+      "evidence_type": "calculated",
+      "owner": "EA Finance",
+      "approval_status": "provisional"
+    }
+  ]
+}

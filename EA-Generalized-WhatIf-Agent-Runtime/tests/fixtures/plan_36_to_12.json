@@ -1,0 +1,16 @@
+{
+  "status": "supported",
+  "scenario_capability_id": "growth_contract_duration",
+  "lens": "growth",
+  "metrics": ["number_of_customers", "customer_size"],
+  "levers": {
+    "minimum_contract_duration": {
+      "baseline_months": 36,
+      "target_months": 12
+    }
+  },
+  "filters": {},
+  "formula_ids": ["duration_value_normalization_v1"],
+  "customer_policy": "all_identified",
+  "clarifications": []
+}
