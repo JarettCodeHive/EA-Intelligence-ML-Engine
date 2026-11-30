@@ -180,7 +180,7 @@ The solution includes the following safeguards:
 - Raw customer records are not sent to the Agent.
 - Numerical results are locked before explanation.
 - The final explanation is checked for unsupported numbers.
-- Missing evidence is displayed as `Unavailable` rather than estimated by the Agent.
+- Missing predictive evidence is never silently described as a prediction. Where configured, the application may use a registry-approved sensitivity assumption and label it clearly as assumption-based; otherwise it displays `Unavailable`.
 - Every result records which data query, formula version and registry version were used.
 
 ## 7. Result classifications
@@ -197,7 +197,7 @@ Every important output is labelled so the user understands its source.
 
 For example, shortening contract duration can calculate a normalized contract value. It cannot automatically predict how many new customers will purchase the offering.
 
-Without an approved assumption or predictive model, the customer-count impact is shown as unavailable.
+Without a predictive model, customer-count impact can be shown using an approved sensitivity profile. The current POC displays downside, neutral, moderate and upside cases and clearly labels them assumption-based. If the fallback profile is disabled or unavailable, customer-count impact is shown as unavailable.
 
 ## 8. Current scope
 
@@ -224,6 +224,10 @@ The current implementation does not automatically establish:
 - Causal business outcomes.
 
 These require additional data, approved rules, statistical evidence or validated predictive models.
+
+### Monte Carlo sensitivity
+
+When the approved default customer-count profile is used, the application also runs a reproducible Monte Carlo simulation. It shows a range of possible customer counts using P10, P50, mean and P90 values, plus the probability of exceeding the baseline. This communicates uncertainty more clearly than one assumption, but it remains assumption-based and is not an ML prediction.
 
 ## 10. How the solution expands
 

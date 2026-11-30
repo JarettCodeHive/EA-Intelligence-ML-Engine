@@ -43,6 +43,7 @@ class AgentExplainer:
             "filters": payload["filters"],
             "metrics": payload["metrics"],
             "assumptions": payload["assumptions"],
+            "assumption_context": payload["assumption_context"],
             "limitations": payload["limitations"],
             "data_quality": {
                 "baseline_duration_rows": payload["data_quality"][
@@ -65,6 +66,7 @@ class AgentExplainer:
                 }
                 for item in payload["formula_provenance"]
             ],
+            "simulation_provenance": payload["simulation_provenance"],
             "unavailable_scenario_metrics": payload[
                 "unavailable_scenario_metrics"
             ],
@@ -85,7 +87,9 @@ Clearly separate committed target-term value from annualized value. State that a
 unavailable behavioral result is unavailable. Include assumptions, limitations, data
 quality concerns, and formula meaning. Do not summarize values from any other customer
 policy. Do not abbreviate amounts into thousands, millions, or billions. Do not add
-counts of metrics or numbered headings. Do not include implementation details or SQL.
+counts of metrics or numbered headings. Explain Monte Carlo results as assumption-based
+uncertainty, not as historical or ML prediction. Do not include implementation details
+or SQL.
 
 GOVERNED CONTEXT:
 {json.dumps(context, indent=2, default=str)}

@@ -16,6 +16,10 @@ def _json(value: Any) -> str:
     return html.escape(json.dumps(value, indent=2, default=str))
 
 
+def _percentage(value: float) -> str:
+    return f"{value:,.2f}%"
+
+
 def _list(items: list[Any]) -> str:
     if not items:
         return '<p class="muted">None</p>'
@@ -42,6 +46,53 @@ def _metric_card(metric_id: str, metric: Mapping[str, Any]) -> str:
         </div>
         """
     reason_html = f'<p class="notice">{_text(reason)}</p>' if reason else ""
+    range_rows = metric.get("assumption_range") or []
+    range_html = ""
+    if range_rows:
+        rows = "".join(
+            "<tr>"
+            f"<td>{_text(item['label'])}</td>"
+            f"<td>{_text(_percentage(float(item['change_percent'])))}</td>"
+            f"<td>{_text(item['presentation'])}</td>"
+            f"<td>{_text(item['evidence'])}</td>"
+            "</tr>"
+            for item in range_rows
+        )
+        range_html = f"""
+        <div class="range"><strong>Assumption sensitivity range</strong>
+        <table><thead><tr><th>Case</th><th>Change</th><th>Customers</th><th>Evidence</th></tr></thead><tbody>{rows}</tbody></table>
+        </div>
+        """
+    simulation = metric.get("monte_carlo")
+    simulation_html = ""
+    if simulation:
+        summary = simulation["presentation"]
+        histogram = simulation["histogram"]
+        max_count = max(item["count"] for item in histogram) or 1
+        bars = "".join(
+            f"""
+            <div class="hist-row">
+              <span>{_text(f"{item['lower']:,.0f}–{item['upper']:,.0f}")}</span>
+              <div class="hist-track"><div class="hist-bar" style="width:{item['count'] / max_count * 100:.2f}%"></div></div>
+              <small>{_text(f"{item['probability'] * 100:.1f}%")}</small>
+            </div>
+            """
+            for item in histogram
+        )
+        simulation_html = f"""
+        <div class="simulation">
+          <strong>Monte Carlo assumption-based sensitivity</strong>
+          <div class="simulation-grid">
+            <div><span>P10</span><strong>{_text(summary['p10'])}</strong></div>
+            <div><span>P50</span><strong>{_text(summary['p50'])}</strong></div>
+            <div><span>Mean</span><strong>{_text(summary['mean'])}</strong></div>
+            <div><span>P90</span><strong>{_text(summary['p90'])}</strong></div>
+            <div><span>Probability above baseline</span><strong>{_text(summary['probability_above_baseline'])}</strong></div>
+          </div>
+          <p class="muted">{_text(simulation['iterations'])} iterations · seed {_text(simulation['random_seed'])} · {_text(simulation['evidence'])} · historically validated: {_text(simulation['historically_validated'])}</p>
+          <div class="histogram">{bars}</div>
+        </div>
+        """
     return f"""
     <article class="metric-card">
       <h3>{_text(metric.get('label', metric_id))}</h3>
@@ -52,6 +103,8 @@ def _metric_card(metric_id: str, metric: Mapping[str, Any]) -> str:
       </div>
       {reason_html}
       {annualized_html}
+      {range_html}
+      {simulation_html}
     </article>
     """
 
@@ -98,8 +151,9 @@ def render_html_report(output: Mapping[str, Any]) -> str:
         for metric_id, metric in result["metrics"].items()
     )
     assumptions = result.get("assumptions", {})
+    assumption_context = result.get("assumption_context", {})
     assumptions_html = (
-        f"<pre>{_json(assumptions)}</pre>"
+        f"<pre>{_json({'values': assumptions, 'context': assumption_context})}</pre>"
         if assumptions
         else '<p class="muted">No explicit behavioral assumptions were supplied.</p>'
     )
@@ -128,6 +182,14 @@ def render_html_report(output: Mapping[str, Any]) -> str:
     .metric-label, small {{ color:var(--muted); }}
     .metric-grid strong {{ font-size:20px; margin:4px 0; }}
     .annualized {{ display:flex; flex-wrap:wrap; gap:16px; border-top:1px solid var(--border); margin-top:16px; padding-top:14px; }}
+    .range {{ border-top:1px solid var(--border); margin-top:16px; padding-top:14px; }}
+    .simulation {{ border-top:1px solid var(--border); margin-top:16px; padding-top:14px; }}
+    .simulation-grid {{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:12px 0; }}
+    .simulation-grid > div {{ background:#f8fafc; border-radius:8px; padding:10px; display:flex; flex-direction:column; }}
+    .simulation-grid span {{ color:var(--muted); font-size:12px; }}
+    .hist-row {{ display:grid; grid-template-columns:150px 1fr 55px; align-items:center; gap:10px; margin:5px 0; }}
+    .hist-track {{ height:12px; background:#e8eef5; border-radius:8px; overflow:hidden; }}
+    .hist-bar {{ height:100%; background:var(--blue); border-radius:8px; }}
     .notice {{ background:#fff8e6; border-left:4px solid #e6a700; padding:12px; border-radius:4px; }}
     .explanation {{ white-space:normal; background:#f8fafc; padding:16px; border-radius:8px; }}
     table {{ width:100%; border-collapse:collapse; }}
@@ -137,7 +199,7 @@ def render_html_report(output: Mapping[str, Any]) -> str:
     details summary {{ cursor:pointer; color:var(--blue); font-weight:600; }}
     .muted {{ color:var(--muted); }}
     .hash {{ word-break:break-all; font-family:Consolas, monospace; font-size:12px; }}
-    @media(max-width:760px) {{ .metric-grid {{ grid-template-columns:1fr; }} }}
+    @media(max-width:760px) {{ .metric-grid,.simulation-grid {{ grid-template-columns:1fr; }} .hist-row {{ grid-template-columns:110px 1fr 45px; }} }}
   </style>
 </head>
 <body>
@@ -154,6 +216,7 @@ def render_html_report(output: Mapping[str, Any]) -> str:
     <section><h2>Limitations</h2>{_list(result.get('limitations', []))}</section>
     <section><h2>Data quality</h2>{_quality_table(result.get('data_quality', {}))}</section>
     <section><h2>Formula provenance</h2>{_formula_table(result.get('formula_provenance', []))}</section>
+    <section><h2>Simulation provenance</h2><pre>{_json(result.get('simulation_provenance', []))}</pre></section>
     <section>
       <h2>Result integrity</h2>
       <p class="hash">SHA-256: {_text(locked['sha256'])}</p>

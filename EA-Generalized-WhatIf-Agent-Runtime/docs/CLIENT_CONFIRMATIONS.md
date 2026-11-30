@@ -14,3 +14,5 @@ The implementation is complete as a governed proof of concept. Production activa
 10. Approve linear duration normalization and its business wording.
 11. Decide which behavioral outputs may use explicit assumptions and which require validated models.
 12. Confirm the Cortex Agent object, instructions, model, tools, role permissions and deployment authentication.
+13. Ratify or replace the current customer-count sensitivity profile (`-5%`, `0%`, `+5%`, `+10%`) and its moderate default before production use.
+14. Ratify the Monte Carlo triangular distribution, iteration count and reporting percentiles before production use.

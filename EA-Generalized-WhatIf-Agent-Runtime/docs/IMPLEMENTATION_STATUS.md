@@ -8,6 +8,10 @@ Implemented JSON planning contract, evidence vocabulary, locked result contract,
 
 Implemented metric, lever, filter, formula, capability and query registries with envelope validation, required fields, unique IDs, cross-references and fingerprinting.
 
+Implemented an approved POC assumption-profile registry with downside, neutral, moderate and upside customer-count cases. The moderate case is applied by default when the Agent selects the matching capability and no explicit assumption is supplied.
+
+Implemented a registry-driven Monte Carlo engine using a reproducible triangular distribution, 10,000 iterations and a fixed seed. Results include P10, P50, mean, P90, probability above baseline and a histogram in JSON, HTML and Streamlit.
+
 ## Phase 3: Agent planning
 
 Implemented planning prompt, JSON extraction, schema validation, capability/formula allowlists, parameter bounds, filter validation and clarification/unsupported handling.

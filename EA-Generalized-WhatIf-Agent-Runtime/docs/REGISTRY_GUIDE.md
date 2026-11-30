@@ -8,6 +8,8 @@
 - `formulas.json`: versioned deterministic expressions.
 - `capabilities.json`: approved combinations of lenses, metrics, levers, formulas and queries.
 - `queries.json`: reviewed SQL-template mappings.
+- `assumptions.json`: approved fallback profiles and sensitivity cases used when an explicit behavioral assumption is absent.
+- `simulations.json`: approved probability distributions, iteration counts, seeds and links to assumption profiles.
 
 ## Change process
 

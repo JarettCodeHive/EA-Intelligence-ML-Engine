@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from typing import Any, Mapping
+import copy
 
 from ..agent_client import CortexAgentClient
+from ..assumptions import AssumptionResolver
 from ..calculation import FormulaEngine, ResultBuilder
 from ..config import RuntimeSettings
 from ..data import GrowthDurationRepository, SnowflakeSession
@@ -21,6 +23,7 @@ class WhatIfOrchestrator:
         self.agent = CortexAgentClient(settings)
         self.planner = AgentPlanner(self.agent, registries)
         self.validator = PlanValidator(registries)
+        self.assumptions = AssumptionResolver(registries)
         self.repository = GrowthDurationRepository(settings, registries)
         self.formulas = FormulaEngine(registries)
         self.results = ResultBuilder(registries, self.formulas)
@@ -34,6 +37,7 @@ class WhatIfOrchestrator:
         assumptions: Mapping[str, Any] | None = None,
         plan_override: Mapping[str, Any] | None = None,
         explain: bool = True,
+        use_default_assumptions: bool = True,
     ) -> dict[str, Any]:
         if not question.strip():
             raise ValueError("Question cannot be blank")
@@ -44,10 +48,43 @@ class WhatIfOrchestrator:
             )
         else:
             proposed_plan = dict(plan_override)
-        plan = self.validator.validate(proposed_plan, assumptions)
+        explicit_assumptions = dict(assumptions or {})
+        if explicit_assumptions:
+            plan = self.validator.validate(proposed_plan, explicit_assumptions)
+            resolved_assumptions, assumption_context = self.assumptions.resolve(
+                plan,
+                explicit_assumptions,
+                use_registry_default=False,
+            )
+        else:
+            plan = self.validator.validate(proposed_plan, {})
+            resolved_assumptions, assumption_context = self.assumptions.resolve(
+                plan,
+                {},
+                use_registry_default=use_default_assumptions,
+            )
+            if resolved_assumptions:
+                plan_with_default = copy.deepcopy(plan)
+                capability = self.registries.get(
+                    "capabilities", plan["scenario_capability_id"]
+                )
+                percentage_formula = capability["formula_roles"][
+                    assumption_context["formula_role"]
+                ]
+                if percentage_formula not in plan_with_default["formula_ids"]:
+                    plan_with_default["formula_ids"].append(percentage_formula)
+                plan = self.validator.validate(
+                    plan_with_default, resolved_assumptions
+                )
         session = SnowflakeSession(connection)
         data = self.repository.execute(session, plan)
-        locked = self.results.build(question, plan, data, assumptions)
+        locked = self.results.build(
+            question,
+            plan,
+            data,
+            resolved_assumptions,
+            assumption_context=assumption_context,
+        )
         if not locked.verify():
             raise RuntimeError("Result failed integrity verification immediately after locking")
 
@@ -83,5 +120,6 @@ class WhatIfOrchestrator:
                 "registry_fingerprint": self.registries.fingerprint,
                 "raw_planning_response_available": raw_planning_response is not None,
                 "raw_explanation_response_available": raw_explanation_response is not None,
+                "assumption_source": assumption_context["source"],
             },
         }

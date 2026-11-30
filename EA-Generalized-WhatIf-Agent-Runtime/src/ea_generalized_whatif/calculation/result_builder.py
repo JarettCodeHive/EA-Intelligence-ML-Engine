@@ -8,6 +8,7 @@ from ..errors import CalculationUnavailable
 from ..registry import RegistryStore
 from .formula_engine import FormulaEngine
 from .locked_result import LockedResult
+from .monte_carlo import MonteCarloEngine
 
 
 def _number(value: Any) -> float | None:
@@ -43,9 +44,15 @@ def _percent(value: float | None) -> str:
 
 
 class ResultBuilder:
-    def __init__(self, registries: RegistryStore, formulas: FormulaEngine):
+    def __init__(
+        self,
+        registries: RegistryStore,
+        formulas: FormulaEngine,
+        simulations: MonteCarloEngine | None = None,
+    ):
         self.registries = registries
         self.formulas = formulas
+        self.simulations = simulations or MonteCarloEngine()
 
     def build(
         self,
@@ -53,8 +60,10 @@ class ResultBuilder:
         plan: Mapping[str, Any],
         data: Mapping[str, Any],
         assumptions: Mapping[str, Any] | None = None,
+        assumption_context: Mapping[str, Any] | None = None,
     ) -> LockedResult:
         assumptions = dict(assumptions or {})
+        assumption_context = dict(assumption_context or {})
         capability = self.registries.get(
             "capabilities", plan["scenario_capability_id"]
         )
@@ -69,6 +78,7 @@ class ResultBuilder:
         target_months = float(lever["target_months"])
         formula_ids = set(plan["formula_ids"])
         provenance: list[dict[str, Any]] = []
+        simulation_provenance: list[dict[str, Any]] = []
         metrics: dict[str, Any] = {}
 
         if "number_of_customers" in plan["metrics"]:
@@ -77,8 +87,39 @@ class ResultBuilder:
                 assumptions,
                 formula_ids,
                 capability["formula_roles"]["percentage_adjustment"],
+                assumption_context,
                 provenance,
             )
+            if assumption_context.get("source") == "registry_default":
+                simulation_profile = self.registries.simulation_profile_for(
+                    capability["id"]
+                )
+                if (
+                    simulation_profile
+                    and simulation_profile["metric_id"] == "number_of_customers"
+                    and simulation_profile["assumption_profile_id"]
+                    == assumption_context.get("profile_id")
+                ):
+                    simulation = self.simulations.run(
+                        selected["customer_count"], simulation_profile
+                    )
+                    metrics["number_of_customers"]["monte_carlo"] = simulation
+                    simulation_provenance.append(
+                        {
+                            "simulation_id": simulation_profile["id"],
+                            "version": simulation_profile["version"],
+                            "metric": simulation_profile["metric_id"],
+                            "assumption_profile_id": simulation_profile[
+                                "assumption_profile_id"
+                            ],
+                            "iterations": simulation_profile["iterations"],
+                            "random_seed": simulation_profile["random_seed"],
+                            "evidence_type": simulation_profile["evidence_type"],
+                            "historically_validated": simulation_profile[
+                                "historically_validated"
+                            ],
+                        }
+                    )
         if "customer_size" in plan["metrics"]:
             metrics["customer_size"] = self._customer_size(
                 selected,
@@ -106,6 +147,14 @@ class ResultBuilder:
             limitations.append(
                 "Some duration-field values conflict with durations derived from term dates."
             )
+        if assumption_context.get("source") == "registry_default":
+            limitations.append(
+                "Customer-count scenario values use a registry-approved POC sensitivity assumption, not historical evidence or an ML prediction."
+            )
+            if simulation_provenance:
+                limitations.append(
+                    "Monte Carlo percentiles represent uncertainty within the approved assumption distribution; they do not make the customer-count result historically validated."
+                )
         unavailable = [
             metric_id
             for metric_id, value in metrics.items()
@@ -129,7 +178,9 @@ class ResultBuilder:
             "metrics": metrics,
             "baseline_by_customer_policy": baselines,
             "formula_provenance": provenance,
+            "simulation_provenance": simulation_provenance,
             "assumptions": assumptions,
+            "assumption_context": assumption_context,
             "limitations": limitations,
             "data_quality": quality,
             "query_provenance": data["query_provenance"],
@@ -144,6 +195,7 @@ class ResultBuilder:
         assumptions: Mapping[str, Any],
         formula_ids: set[str],
         percentage_formula_id: str,
+        assumption_context: Mapping[str, Any],
         provenance: list[dict[str, Any]],
     ) -> dict[str, Any]:
         observed = int(baseline["customer_count"])
@@ -180,7 +232,7 @@ class ResultBuilder:
             {"baseline_value": observed, "change_percent": float(change)},
         )
         provenance.append({**formula, "metric": "number_of_customers"})
-        return {
+        result = {
             "label": "Number of Customers",
             "unit": "customers",
             "baseline": {"value": observed, "evidence": "observed"},
@@ -198,6 +250,36 @@ class ResultBuilder:
                 "change": f"{_direction(scenario - observed)} {_count(abs(scenario - observed))} ({_percent(abs(float(change)))})",
             },
         }
+        cases = assumption_context.get("cases") or []
+        if cases:
+            scenario_range = []
+            for case in cases:
+                case_value, case_formula = self.formulas.execute(
+                    percentage_formula_id,
+                    {
+                        "baseline_value": observed,
+                        "change_percent": float(case["value"]),
+                    },
+                )
+                provenance.append(
+                    {
+                        **case_formula,
+                        "metric": "number_of_customers",
+                        "assumption_case_id": case["id"],
+                    }
+                )
+                scenario_range.append(
+                    {
+                        "case_id": case["id"],
+                        "label": case["label"],
+                        "change_percent": float(case["value"]),
+                        "scenario_value": case_value,
+                        "evidence": "assumption_based",
+                        "presentation": _count(case_value),
+                    }
+                )
+            result["assumption_range"] = scenario_range
+        return result
 
     def _customer_size(
         self,

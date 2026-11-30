@@ -55,6 +55,32 @@ def render_metric(metric: dict) -> None:
                 "evidence": annualized["evidence"],
             },
         )
+    assumption_range = metric.get("assumption_range")
+    if assumption_range:
+        st.write("Assumption sensitivity range")
+        st.dataframe(assumption_range, use_container_width=True, hide_index=True)
+    simulation = metric.get("monte_carlo")
+    if simulation:
+        st.write("Monte Carlo assumption-based sensitivity")
+        summary = simulation["presentation"]
+        columns = st.columns(5)
+        columns[0].metric("P10", summary["p10"])
+        columns[1].metric("P50", summary["p50"])
+        columns[2].metric("Mean", summary["mean"])
+        columns[3].metric("P90", summary["p90"])
+        columns[4].metric(
+            "Probability above baseline", summary["probability_above_baseline"]
+        )
+        chart_data = {
+            f"{item['lower']:,.0f}–{item['upper']:,.0f}": item["probability"]
+            for item in simulation["histogram"]
+        }
+        st.bar_chart(chart_data)
+        st.caption(
+            f"{simulation['iterations']:,} iterations · seed {simulation['random_seed']} · "
+            f"{simulation['evidence']} · historically validated: "
+            f"{simulation['historically_validated']}"
+        )
 
 
 def main() -> None:
@@ -86,7 +112,11 @@ def main() -> None:
         with st.spinner("Planning, calculating, and explaining..."):
             with SnowflakeClient(settings).connect() as connection:
                 output = orchestrator.run(
-                    connection, question, assumptions=assumptions, explain=True
+                    connection,
+                    question,
+                    assumptions=assumptions,
+                    explain=True,
+                    use_default_assumptions=True,
                 )
     except (WhatIfError, RuntimeError, ValueError) as exc:
         st.error(str(exc))
@@ -107,10 +137,12 @@ def main() -> None:
             st.warning(output["explanation"]["error"])
     with st.expander("Assumptions, limitations, and data quality"):
         st.write("Assumptions", result["assumptions"])
+        st.write("Assumption context", result["assumption_context"])
         st.write("Limitations", result["limitations"])
         st.write("Data quality", result["data_quality"])
     with st.expander("Formula and query provenance"):
         st.write("Formula provenance", result["formula_provenance"])
+        st.write("Simulation provenance", result["simulation_provenance"])
         st.write("Query provenance", result["query_provenance"])
 
 

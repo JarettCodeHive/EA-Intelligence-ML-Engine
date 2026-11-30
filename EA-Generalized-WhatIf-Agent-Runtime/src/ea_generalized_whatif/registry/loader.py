@@ -25,6 +25,8 @@ REGISTRY_FILES = {
     "formulas": "formulas.json",
     "capabilities": "capabilities.json",
     "queries": "queries.json",
+    "assumptions": "assumptions.json",
+    "simulations": "simulations.json",
 }
 
 
@@ -129,6 +131,105 @@ class RegistryStore:
         for item in self.all("queries"):
             if item["read_only"] is not True:
                 raise ConfigurationError(f"Query {item['id']} is not declared read-only")
+        for item in self.all("assumptions"):
+            capability = self.get("capabilities", item["capability_id"])
+            self.get("metrics", item["metric_id"])
+            if item["metric_id"] not in capability["supported_metrics"]:
+                raise ConfigurationError(
+                    f"Assumption profile {item['id']} targets an unsupported metric"
+                )
+            if item["formula_role"] not in capability["formula_roles"]:
+                raise ConfigurationError(
+                    f"Assumption profile {item['id']} has an unknown formula role"
+                )
+            if item["evidence_type"] != "assumption_based":
+                raise ConfigurationError(
+                    f"Assumption profile {item['id']} must be assumption_based"
+                )
+            case_ids = [case.get("id") for case in item["cases"]]
+            if len(case_ids) != len(set(case_ids)) or not all(case_ids):
+                raise ConfigurationError(
+                    f"Assumption profile {item['id']} has invalid case IDs"
+                )
+            if item["default_case_id"] not in case_ids:
+                raise ConfigurationError(
+                    f"Assumption profile {item['id']} has an invalid default case"
+                )
+            for case in item["cases"]:
+                if set(case) != {"id", "label", "value"}:
+                    raise ConfigurationError(
+                        f"Assumption profile {item['id']} has an invalid case"
+                    )
+                value = case["value"]
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise ConfigurationError(
+                        f"Assumption profile {item['id']} has a non-numeric value"
+                    )
+                if value < -100 or value > 1000:
+                    raise ConfigurationError(
+                        f"Assumption profile {item['id']} value is out of range"
+                    )
+        for item in self.all("simulations"):
+            capability = self.get("capabilities", item["capability_id"])
+            self.get("metrics", item["metric_id"])
+            assumption_profile = self.get(
+                "assumptions", item["assumption_profile_id"]
+            )
+            if item["metric_id"] not in capability["supported_metrics"]:
+                raise ConfigurationError(
+                    f"Simulation {item['id']} targets an unsupported metric"
+                )
+            if assumption_profile["capability_id"] != item["capability_id"]:
+                raise ConfigurationError(
+                    f"Simulation {item['id']} and assumption profile capabilities differ"
+                )
+            distribution = item["distribution"]
+            required_distribution_fields = {
+                "type",
+                "minimum_change_pct",
+                "most_likely_change_pct",
+                "maximum_change_pct",
+            }
+            if set(distribution) != required_distribution_fields:
+                raise ConfigurationError(
+                    f"Simulation {item['id']} has invalid distribution fields"
+                )
+            if distribution["type"] != "triangular":
+                raise ConfigurationError(
+                    f"Simulation {item['id']} has unsupported distribution type"
+                )
+            minimum = distribution["minimum_change_pct"]
+            mode = distribution["most_likely_change_pct"]
+            maximum = distribution["maximum_change_pct"]
+            if not all(
+                isinstance(value, (int, float)) and not isinstance(value, bool)
+                for value in (minimum, mode, maximum)
+            ) or not minimum <= mode <= maximum:
+                raise ConfigurationError(
+                    f"Simulation {item['id']} has invalid triangular parameters"
+                )
+            case_values = [case["value"] for case in assumption_profile["cases"]]
+            default_value = next(
+                case["value"]
+                for case in assumption_profile["cases"]
+                if case["id"] == assumption_profile["default_case_id"]
+            )
+            if minimum != min(case_values) or maximum != max(case_values) or mode != default_value:
+                raise ConfigurationError(
+                    f"Simulation {item['id']} is inconsistent with its assumption profile"
+                )
+            if not 100 <= item["iterations"] <= 1000000:
+                raise ConfigurationError(
+                    f"Simulation {item['id']} iterations are outside 100..1000000"
+                )
+            if not 5 <= item["histogram_bins"] <= 100:
+                raise ConfigurationError(
+                    f"Simulation {item['id']} histogram bins are outside 5..100"
+                )
+            if item["evidence_type"] != "assumption_based":
+                raise ConfigurationError(
+                    f"Simulation {item['id']} must be assumption_based"
+                )
 
     def get(self, registry_type: str, item_id: str) -> dict[str, Any]:
         try:
@@ -179,7 +280,56 @@ class RegistryStore:
                 }
                 for item in self.all("formulas")
             ],
+            "assumption_profiles": [
+                {
+                    "id": item["id"],
+                    "description": item["description"],
+                    "capability_id": item["capability_id"],
+                    "metric_id": item["metric_id"],
+                    "default_case_id": item["default_case_id"],
+                    "case_ids": [case["id"] for case in item["cases"]],
+                    "evidence_type": item["evidence_type"],
+                }
+                for item in self.all("assumptions")
+            ],
+            "simulation_profiles": [
+                {
+                    "id": item["id"],
+                    "description": item["description"],
+                    "capability_id": item["capability_id"],
+                    "metric_id": item["metric_id"],
+                    "distribution_type": item["distribution"]["type"],
+                    "evidence_type": item["evidence_type"],
+                }
+                for item in self.all("simulations")
+            ],
         }
+
+    def assumption_profile_for(self, capability_id: str) -> dict[str, Any] | None:
+        matches = [
+            item
+            for item in self.all("assumptions")
+            if item["capability_id"] == capability_id
+            and item["approval_status"] == "approved"
+        ]
+        if len(matches) > 1:
+            raise ConfigurationError(
+                f"Multiple approved default assumption profiles for {capability_id}"
+            )
+        return matches[0] if matches else None
+
+    def simulation_profile_for(self, capability_id: str) -> dict[str, Any] | None:
+        matches = [
+            item
+            for item in self.all("simulations")
+            if item["capability_id"] == capability_id
+            and item["approval_status"] == "approved"
+        ]
+        if len(matches) > 1:
+            raise ConfigurationError(
+                f"Multiple approved simulation profiles for {capability_id}"
+            )
+        return matches[0] if matches else None
 
     @property
     def fingerprint(self) -> str:

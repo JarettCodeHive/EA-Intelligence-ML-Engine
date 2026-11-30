@@ -25,7 +25,7 @@ This is a calculation assumption, not a behavioral prediction. It does not estab
 
 ## Behavioral outputs
 
-Customer-count scenario values are unavailable unless supplied through an explicit assumption or a future validated statistical/ML model. Explicit percentage assumptions use `percentage_adjustment_v1` and are labelled `assumption_based`.
+Customer-count scenario values use an explicit assumption, a registry-approved fallback profile, or a future validated statistical/ML model. The current POC fallback uses a moderate `+5%` primary case and also presents `-5%`, `0%`, `+5%`, and `+10%` sensitivity cases. All fallback values are labelled `assumption_based`, are not historically validated, and require production ratification. The fallback can be disabled, in which case scenario customer count remains unavailable.
 
 ## Row-grain risk
 

@@ -48,6 +48,11 @@ def main() -> None:
     )
     parser.add_argument("--no-explain", action="store_true")
     parser.add_argument(
+        "--no-default-assumptions",
+        action="store_true",
+        help="Do not apply registry-approved fallback assumptions.",
+    )
+    parser.add_argument(
         "--html-output",
         default="outputs/what_if_result.html",
         help="Path for the self-contained HTML report.",
@@ -69,6 +74,7 @@ def main() -> None:
             assumptions=args.assumptions,
             plan_override=load_plan(args.plan_file),
             explain=not args.no_explain,
+            use_default_assumptions=not args.no_default_assumptions,
         )
     if not args.no_html:
         report_path = write_html_report(output, args.html_output)

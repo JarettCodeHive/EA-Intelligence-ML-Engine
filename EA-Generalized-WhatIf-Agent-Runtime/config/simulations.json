@@ -1,0 +1,28 @@
+{
+  "registry_type": "simulations",
+  "registry_version": 1,
+  "items": [
+    {
+      "id": "customer_count_monte_carlo_v1",
+      "version": 1,
+      "description": "POC probabilistic sensitivity analysis for customer count when contract duration changes and predictive evidence is unavailable.",
+      "capability_id": "growth_contract_duration",
+      "metric_id": "number_of_customers",
+      "assumption_profile_id": "growth_contract_duration_customer_count_v1",
+      "distribution": {
+        "type": "triangular",
+        "minimum_change_pct": -5.0,
+        "most_likely_change_pct": 5.0,
+        "maximum_change_pct": 10.0
+      },
+      "iterations": 10000,
+      "random_seed": 42,
+      "histogram_bins": 12,
+      "evidence_type": "assumption_based",
+      "historically_validated": false,
+      "owner": "EA Modeling POC",
+      "approval_status": "approved",
+      "production_ratification_required": true
+    }
+  ]
+}

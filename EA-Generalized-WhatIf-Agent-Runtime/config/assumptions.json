@@ -1,0 +1,26 @@
+{
+  "registry_type": "assumptions",
+  "registry_version": 1,
+  "items": [
+    {
+      "id": "growth_contract_duration_customer_count_v1",
+      "version": 1,
+      "description": "Approved POC sensitivity range for customer-count impact when contract duration changes and no predictive evidence is available.",
+      "capability_id": "growth_contract_duration",
+      "metric_id": "number_of_customers",
+      "parameter": "customer_count_change_pct",
+      "formula_role": "percentage_adjustment",
+      "default_case_id": "moderate",
+      "cases": [
+        {"id": "downside", "label": "Downside", "value": -5.0},
+        {"id": "neutral", "label": "Neutral", "value": 0.0},
+        {"id": "moderate", "label": "Moderate", "value": 5.0},
+        {"id": "upside", "label": "Upside", "value": 10.0}
+      ],
+      "evidence_type": "assumption_based",
+      "owner": "EA Modeling POC",
+      "approval_status": "approved",
+      "production_ratification_required": true
+    }
+  ]
+}

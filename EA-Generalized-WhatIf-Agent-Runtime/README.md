@@ -132,6 +132,22 @@ The default question is the 36-to-12-month Growth scenario:
 python scripts/run_what_if.py
 ```
 
+When no customer-count percentage is supplied, the Agent-selected capability activates
+the registry-approved POC profile in `config/assumptions.json`. The moderate case
+(`+5%`) is used for the primary assumption-based result, and the report also shows the
+complete downside (`-5%`), neutral (`0%`), moderate (`+5%`), and upside (`+10%`)
+sensitivity range. These values are assumptions, not historical or ML predictions.
+
+The same approved range also drives a reproducible 10,000-iteration triangular Monte
+Carlo simulation. JSON, HTML, and Streamlit show P10, P50, mean, P90, probability above
+baseline, and a histogram. See [docs/MONTE_CARLO_APPROACH.md](docs/MONTE_CARLO_APPROACH.md).
+
+To disable this fallback and keep scenario customer count unavailable:
+
+```bash
+python scripts/run_what_if.py --no-default-assumptions
+```
+
 Every successful run prints the complete JSON result and also creates a self-contained
 HTML report at `outputs/what_if_result.html`. To choose another location:
 

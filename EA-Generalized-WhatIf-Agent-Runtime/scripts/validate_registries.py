@@ -27,6 +27,8 @@ def main() -> None:
                         "formulas",
                         "capabilities",
                         "queries",
+                        "assumptions",
+                        "simulations",
                     )
                 },
             },
