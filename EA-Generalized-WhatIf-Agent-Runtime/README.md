@@ -201,3 +201,5 @@ requirements.txt                Linux and Windows dependencies
 ## Production gates
 
 The implementation treats current business definitions as provisional. Before production, the client/data owner must approve customer grain, TCV, ACV, duration, row deduplication, population rules, customer policies, filter catalogue, formula ownership, and the Cortex Agent configuration. See [docs/CLIENT_CONFIRMATIONS.md](docs/CLIENT_CONFIRMATIONS.md).
+
+For a non-technical presentation of the approach, see [docs/GENERAL_APPROACH.md](docs/GENERAL_APPROACH.md).
