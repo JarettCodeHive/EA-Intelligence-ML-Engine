@@ -1,9 +1,9 @@
 WITH source_records AS (
     SELECT
         {customer_id_column} AS CUSTOMER_ID,
-        TRY_TO_DOUBLE({tcv_column}) AS TCV_USD,
-        TRY_TO_DOUBLE({acv_column}) AS ACV_USD,
-        TRY_TO_DOUBLE({duration_column}) AS DURATION_FIELD_MONTHS,
+        TRY_TO_DOUBLE({tcv_column}::VARCHAR) AS TCV_USD,
+        TRY_TO_DOUBLE({acv_column}::VARCHAR) AS ACV_USD,
+        TRY_TO_DOUBLE({duration_column}::VARCHAR) AS DURATION_FIELD_MONTHS,
         {term_start_column} AS TERM_START_DATE,
         {term_end_column} AS TERM_END_DATE
     FROM {source_table}

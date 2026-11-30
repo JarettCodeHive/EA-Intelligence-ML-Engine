@@ -14,6 +14,15 @@ def test_all_registered_sql_templates_are_read_only():
         assert_read_only(path.read_text())
 
 
+def test_try_to_double_converts_source_values_through_varchar():
+    """Snowflake rejects TRY_CAST from NUMBER directly to FLOAT."""
+    for path in (ROOT / "sql").glob("*.sql"):
+        sql = path.read_text()
+        for line in sql.splitlines():
+            if "TRY_TO_DOUBLE(" in line:
+                assert "::VARCHAR)" in line
+
+
 @pytest.mark.parametrize(
     "sql",
     [

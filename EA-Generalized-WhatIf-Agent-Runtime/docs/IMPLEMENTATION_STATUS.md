@@ -45,3 +45,10 @@ Implemented the registry and capability framework. Additional questions still re
 - Streamlit deployment identity and networking.
 
 These require the target Cisco Snowflake environment and approved access.
+
+## Snowflake type compatibility
+
+Source TCV, ACV and duration values are converted to `VARCHAR` before
+`TRY_TO_DOUBLE`. This supports numeric source columns while retaining tolerant parsing
+for text-backed values and avoids Snowflake's unsupported `TRY_CAST(NUMBER AS FLOAT)`
+compilation path.
