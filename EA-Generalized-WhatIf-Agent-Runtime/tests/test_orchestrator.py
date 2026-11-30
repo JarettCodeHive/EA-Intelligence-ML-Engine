@@ -1,4 +1,5 @@
 from ea_generalized_whatif.orchestration import WhatIfOrchestrator
+from ea_generalized_whatif.errors import ExplanationRejected
 
 
 class FakeRepository:
@@ -12,6 +13,15 @@ class FakeRepository:
 class FailingExplainer:
     def explain(self, connection, plan, locked):
         raise RuntimeError("Agent service unavailable")
+
+
+class RejectedExplainer:
+    def explain(self, connection, plan, locked):
+        raise ExplanationRejected(
+            "unsupported number",
+            explanation="An unsupported 17% appeared.",
+            raw_response={"content": [{"type": "text", "text": "rejected"}]},
+        )
 
 
 def test_orchestrator_runs_with_validated_plan_and_no_agent_calls(
@@ -49,3 +59,19 @@ def test_orchestrator_preserves_locked_result_when_explanation_fails(
     )
     assert output["explanation"]["status"] == "unavailable"
     assert output["locked_result"]["payload"]["metrics"]["customer_size"]
+
+
+def test_rejected_explanation_records_that_raw_response_was_received(
+    settings, registries, plan_24, aggregate_data
+):
+    orchestrator = WhatIfOrchestrator(settings, registries)
+    orchestrator.repository = FakeRepository(aggregate_data)
+    orchestrator.explainer = RejectedExplainer()
+    output = orchestrator.run(
+        object(),
+        "What if minimum duration changes from three years to two years?",
+        plan_override=plan_24,
+        explain=True,
+    )
+    assert output["explanation"]["status"] == "rejected"
+    assert output["diagnostics"]["raw_explanation_response_available"] is True

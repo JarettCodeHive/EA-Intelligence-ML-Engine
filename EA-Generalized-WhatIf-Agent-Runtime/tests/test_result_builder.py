@@ -19,10 +19,17 @@ def test_one_year_result_is_registry_driven(
     customer_size = result["metrics"]["customer_size"]
     assert customer_size["baseline"]["value"] == pytest.approx(3000)
     assert customer_size["scenario"]["value"] == pytest.approx(1000)
+    assert customer_size["delta"]["direction"] == "decrease"
+    assert customer_size["delta"]["absolute_magnitude"] == pytest.approx(2000)
+    assert customer_size["delta"]["percent_magnitude"] == pytest.approx(
+        66.6666666667
+    )
+    assert customer_size["presentation"]["change"] == "decrease $2,000.00 (66.67%)"
     assert customer_size["annualized_comparison"]["baseline"] == pytest.approx(1000)
     assert customer_size["annualized_comparison"]["scenario"] == pytest.approx(1000)
     assert result["metrics"]["number_of_customers"]["scenario"]["evidence"] == "unavailable"
     assert result["status"] == "partial"
+    assert result["unavailable_scenario_metrics"] == ["number_of_customers"]
     assert locked.verify()
 
 

@@ -9,6 +9,7 @@ from ..calculation import FormulaEngine, ResultBuilder
 from ..config import RuntimeSettings
 from ..data import GrowthDurationRepository, SnowflakeSession
 from ..explanation import AgentExplainer
+from ..errors import ExplanationRejected
 from ..planning import AgentPlanner, PlanValidator
 from ..registry import RegistryStore
 
@@ -60,6 +61,10 @@ class WhatIfOrchestrator:
                     connection, plan, locked
                 )
                 explanation_status = "complete"
+            except ExplanationRejected as exc:
+                explanation_status = "rejected"
+                explanation_error = f"{type(exc).__name__}: {exc}"
+                raw_explanation_response = exc.raw_response
             except Exception as exc:  # preserve governed numbers if explanation fails
                 explanation_status = "unavailable"
                 explanation_error = f"{type(exc).__name__}: {exc}"

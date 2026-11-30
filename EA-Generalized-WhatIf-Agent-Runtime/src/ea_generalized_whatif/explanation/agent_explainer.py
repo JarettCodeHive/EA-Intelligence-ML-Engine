@@ -7,7 +7,7 @@ from typing import Any, Mapping
 
 from ..agent_client import CortexAgentClient, extract_text
 from ..calculation import LockedResult
-from ..errors import ExplanationError
+from ..errors import ExplanationError, ExplanationRejected
 from ..registry import RegistryStore
 from .numeric_guard import NumericDriftGuard
 
@@ -35,9 +35,44 @@ class AgentExplainer:
             self.registries.get("formulas", formula_id)
             for formula_id in plan["formula_ids"]
         ]
+        payload = locked.payload
+        explanation_view = {
+            "status": payload["status"],
+            "question": payload["question"],
+            "scenario": payload["scenario"],
+            "filters": payload["filters"],
+            "metrics": payload["metrics"],
+            "assumptions": payload["assumptions"],
+            "limitations": payload["limitations"],
+            "data_quality": {
+                "baseline_duration_rows": payload["data_quality"][
+                    "baseline_duration_rows"
+                ],
+                "target_duration_rows": payload["data_quality"][
+                    "target_duration_rows"
+                ],
+                "duration_date_mismatch_rows": payload["data_quality"][
+                    "duration_date_mismatch_rows"
+                ],
+            },
+            "formula_provenance": [
+                {
+                    "formula_id": item["formula_id"],
+                    "version": item["version"],
+                    "description": item["description"],
+                    "metric": item["metric"],
+                    "evidence_type": item["evidence_type"],
+                }
+                for item in payload["formula_provenance"]
+            ],
+            "unavailable_scenario_metrics": payload[
+                "unavailable_scenario_metrics"
+            ],
+        }
         context = {
             "validated_plan": dict(plan),
-            "locked_result": locked.as_dict(),
+            "locked_result_sha256": locked.sha256,
+            "approved_explanation_view": explanation_view,
             "metric_definitions": metric_definitions,
             "formula_definitions": formula_definitions,
         }
@@ -45,10 +80,12 @@ class AgentExplainer:
 
 Explain only the supplied lens and metrics in plain business language. Treat the
 locked result as immutable. Do not recalculate, replace, infer, or introduce any
-number. Use every important number exactly as supplied, including its evidence label.
+number. Use only the supplied presentation values, including their evidence labels.
 Clearly separate committed target-term value from annualized value. State that an
 unavailable behavioral result is unavailable. Include assumptions, limitations, data
-quality concerns, and formula meaning. Do not include implementation details or SQL.
+quality concerns, and formula meaning. Do not summarize values from any other customer
+policy. Do not abbreviate amounts into thousands, millions, or billions. Do not add
+counts of metrics or numbered headings. Do not include implementation details or SQL.
 
 GOVERNED CONTEXT:
 {json.dumps(context, indent=2, default=str)}
@@ -61,7 +98,12 @@ GOVERNED CONTEXT:
         explanation = extract_text(response)
         if not explanation:
             raise ExplanationError("Agent explanation response contains no text")
-        self.numeric_guard.validate(explanation, locked)
+        try:
+            self.numeric_guard.validate(explanation, locked)
+        except ExplanationError as exc:
+            raise ExplanationRejected(
+                str(exc), explanation=explanation, raw_response=response
+            ) from exc
         if not locked.verify():
             raise ExplanationError("Locked result changed during explanation")
         return explanation, response

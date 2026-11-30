@@ -20,6 +20,28 @@ def _percent_change(baseline: float | None, scenario: float | None) -> float | N
     return (scenario / baseline - 1.0) * 100.0
 
 
+def _direction(delta: float | None) -> str | None:
+    if delta is None:
+        return None
+    if delta > 0:
+        return "increase"
+    if delta < 0:
+        return "decrease"
+    return "no_change"
+
+
+def _money(value: float | None) -> str:
+    return "Unavailable" if value is None else f"${value:,.2f}"
+
+
+def _count(value: float | int | None) -> str:
+    return "Unavailable" if value is None else f"{value:,.2f}".rstrip("0").rstrip(".")
+
+
+def _percent(value: float | None) -> str:
+    return "Unavailable" if value is None else f"{value:,.2f}%"
+
+
 class ResultBuilder:
     def __init__(self, registries: RegistryStore, formulas: FormulaEngine):
         self.registries = registries
@@ -112,7 +134,7 @@ class ResultBuilder:
             "data_quality": quality,
             "query_provenance": data["query_provenance"],
             "registry_fingerprint": self.registries.fingerprint,
-            "unavailable_metrics": unavailable,
+            "unavailable_scenario_metrics": unavailable,
         }
         return LockedResult.create(payload)
 
@@ -136,7 +158,18 @@ class ResultBuilder:
                     "evidence": "unavailable",
                     "reason": "No approved behavioral assumption or predictive model was supplied.",
                 },
-                "delta": {"absolute": None, "percent": None},
+                "delta": {
+                    "absolute": None,
+                    "absolute_magnitude": None,
+                    "percent": None,
+                    "percent_magnitude": None,
+                    "direction": None,
+                },
+                "presentation": {
+                    "baseline": _count(observed),
+                    "scenario": "Unavailable",
+                    "change": "Unavailable",
+                },
             }
         if percentage_formula_id not in formula_ids:
             raise CalculationUnavailable(
@@ -152,7 +185,18 @@ class ResultBuilder:
             "unit": "customers",
             "baseline": {"value": observed, "evidence": "observed"},
             "scenario": {"value": scenario, "evidence": "assumption_based"},
-            "delta": {"absolute": scenario - observed, "percent": float(change)},
+            "delta": {
+                "absolute": scenario - observed,
+                "absolute_magnitude": abs(scenario - observed),
+                "percent": float(change),
+                "percent_magnitude": abs(float(change)),
+                "direction": _direction(scenario - observed),
+            },
+            "presentation": {
+                "baseline": _count(observed),
+                "scenario": _count(scenario),
+                "change": f"{_direction(scenario - observed)} {_count(abs(scenario - observed))} ({_percent(abs(float(change)))})",
+            },
         }
 
     def _customer_size(
@@ -178,7 +222,18 @@ class ResultBuilder:
                     "evidence": "unavailable",
                     "reason": "No eligible baseline TCV is available.",
                 },
-                "delta": {"absolute": None, "percent": None},
+                "delta": {
+                    "absolute": None,
+                    "absolute_magnitude": None,
+                    "percent": None,
+                    "percent_magnitude": None,
+                    "direction": None,
+                },
+                "presentation": {
+                    "baseline": "Unavailable",
+                    "scenario": "Unavailable",
+                    "change": "Unavailable",
+                },
             }
         if duration_formula_id not in formula_ids:
             raise CalculationUnavailable(
@@ -232,22 +287,38 @@ class ResultBuilder:
                 {**annual_target_formula, "metric": "target_annualized_customer_size"},
             ]
         )
+        absolute_delta = target_size - baseline_size
+        percent_delta = _percent_change(baseline_size, target_size)
+        annualized_delta = _percent_change(baseline_annualized, target_annualized)
         return {
             "label": "Customer Size",
             "unit": "USD per customer",
             "baseline": {"value": baseline_size, "evidence": "calculated"},
             "scenario": {"value": target_size, "evidence": evidence},
             "delta": {
-                "absolute": target_size - baseline_size,
-                "percent": _percent_change(baseline_size, target_size),
+                "absolute": absolute_delta,
+                "absolute_magnitude": abs(absolute_delta),
+                "percent": percent_delta,
+                "percent_magnitude": None if percent_delta is None else abs(percent_delta),
+                "direction": _direction(absolute_delta),
             },
             "annualized_comparison": {
                 "baseline": baseline_annualized,
                 "scenario": target_annualized,
-                "delta_percent": _percent_change(
-                    baseline_annualized, target_annualized
-                ),
+                "delta_percent": annualized_delta,
+                "delta_percent_magnitude": None
+                if annualized_delta is None
+                else abs(annualized_delta),
+                "direction": _direction(target_annualized - baseline_annualized),
                 "evidence": evidence,
+            },
+            "presentation": {
+                "baseline": _money(baseline_size),
+                "scenario": _money(target_size),
+                "change": f"{_direction(absolute_delta)} {_money(abs(absolute_delta))} ({_percent(None if percent_delta is None else abs(percent_delta))})",
+                "annualized_baseline": _money(baseline_annualized),
+                "annualized_scenario": _money(target_annualized),
+                "annualized_change": _percent(annualized_delta),
             },
         }
 

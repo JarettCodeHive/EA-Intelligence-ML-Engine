@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ from ea_generalized_whatif.config import RuntimeSettings
 from ea_generalized_whatif.data import SnowflakeClient
 from ea_generalized_whatif.orchestration import WhatIfOrchestrator
 from ea_generalized_whatif.registry import RegistryStore
+from ea_generalized_whatif.reporting import write_html_report
 
 
 DEFAULT_QUESTION = (
@@ -45,6 +47,16 @@ def main() -> None:
         help="Use a prebuilt plan for controlled testing; skips the planning Agent call.",
     )
     parser.add_argument("--no-explain", action="store_true")
+    parser.add_argument(
+        "--html-output",
+        default="outputs/what_if_result.html",
+        help="Path for the self-contained HTML report.",
+    )
+    parser.add_argument(
+        "--no-html",
+        action="store_true",
+        help="Do not generate an HTML report.",
+    )
     args = parser.parse_args()
 
     settings = RuntimeSettings.from_env()
@@ -58,6 +70,9 @@ def main() -> None:
             plan_override=load_plan(args.plan_file),
             explain=not args.no_explain,
         )
+    if not args.no_html:
+        report_path = write_html_report(output, args.html_output)
+        print(f"HTML report written to: {report_path}", file=sys.stderr)
     print(json.dumps(output, indent=2, default=str))
 
 

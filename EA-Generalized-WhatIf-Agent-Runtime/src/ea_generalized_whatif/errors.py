@@ -23,3 +23,12 @@ class CalculationUnavailable(WhatIfError):
 
 class ExplanationError(WhatIfError):
     """The explanation is missing, malformed, or numerically unsafe."""
+
+
+class ExplanationRejected(ExplanationError):
+    """The Agent responded, but its explanation failed validation."""
+
+    def __init__(self, message, *, explanation, raw_response):
+        super().__init__(message)
+        self.explanation = explanation
+        self.raw_response = raw_response

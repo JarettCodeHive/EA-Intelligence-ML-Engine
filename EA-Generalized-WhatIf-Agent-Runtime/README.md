@@ -132,6 +132,31 @@ The default question is the 36-to-12-month Growth scenario:
 python scripts/run_what_if.py
 ```
 
+Every successful run prints the complete JSON result and also creates a self-contained
+HTML report at `outputs/what_if_result.html`. To choose another location:
+
+```bash
+python scripts/run_what_if.py --html-output outputs/my_scenario.html
+```
+
+To produce JSON only:
+
+```bash
+python scripts/run_what_if.py --no-html
+```
+
+Open the default report on Windows:
+
+```powershell
+start outputs\what_if_result.html
+```
+
+Open it on Linux/WSL:
+
+```bash
+xdg-open outputs/what_if_result.html
+```
+
 Use another duration without changing code:
 
 ```bash

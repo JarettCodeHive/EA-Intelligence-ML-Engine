@@ -48,7 +48,7 @@ class NumericDriftGuard:
         allowed = _numbers(locked.payload)
         unexpected: list[float] = []
         prose_without_list_markers = re.sub(
-            r"(?m)^\s*\d+[.)]\s+", "", explanation
+            r"(?m)^\s*(?:#+\s*)?\d+[.):\-]\s*", "", explanation
         )
         for value in _numbers(prose_without_list_markers):
             if not any(self._close(value, candidate) for candidate in allowed):
