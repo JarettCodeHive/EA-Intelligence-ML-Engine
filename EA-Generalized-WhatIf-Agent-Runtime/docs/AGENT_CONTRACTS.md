@@ -27,6 +27,22 @@ A supported response contains:
 
 Unknown IDs, unapproved combinations, out-of-range values, unexpected properties and missing required formulas are rejected before a fact query runs.
 
+For compatibility with observed Agent output, the validator also accepts the following
+equivalent lever representation and converts it to the canonical object before schema
+validation:
+
+```json
+"levers": [
+  {
+    "id": "minimum_contract_duration",
+    "baseline_months": 36,
+    "target_months": 24
+  }
+]
+```
+
+Only those exact fields are accepted. Duplicate IDs or additional fields are rejected.
+
 ## Explanation call
 
 The explanation Agent receives:

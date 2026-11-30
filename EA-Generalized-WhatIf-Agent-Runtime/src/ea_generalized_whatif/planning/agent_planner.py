@@ -59,6 +59,17 @@ For a supported plan return these fields:
 - customer_policy
 - clarifications: []
 
+The levers field MUST be an object keyed by lever ID, not an array. Use this exact
+shape for a duration change:
+"levers": {{
+  "minimum_contract_duration": {{
+    "baseline_months": 36,
+    "target_months": 24
+  }}
+}}
+
+The filters field MUST be an object. Use "filters": {{}} when no filters were supplied.
+
 Include the formula assigned to the percentage_adjustment role only when an explicit
 percentage assumption is provided. If information required to identify the source or target duration is missing,
 return status "needs_clarification" and list concise questions. If no capability matches,

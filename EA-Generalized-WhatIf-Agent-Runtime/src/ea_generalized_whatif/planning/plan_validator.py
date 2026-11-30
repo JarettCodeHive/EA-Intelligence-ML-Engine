@@ -37,23 +37,23 @@ class PlanValidator:
         plan: Mapping[str, Any],
         assumptions: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
+        normalized = self._normalize_agent_shape(plan)
         try:
-            validate(dict(plan), PLAN_SCHEMA)
+            validate(normalized, PLAN_SCHEMA)
         except ValidationError as exc:
             raise PlanningError(f"Planning contract validation failed: {exc.message}") from exc
 
-        status = plan["status"]
+        status = normalized["status"]
         if status == "unsupported":
             raise UnsupportedScenarioError(
-                str(plan.get("reason") or "Question is not supported")
+                str(normalized.get("reason") or "Question is not supported")
             )
         if status == "needs_clarification":
-            questions = plan.get("clarifications") or []
+            questions = normalized.get("clarifications") or []
             raise PlanningError(
                 "Question requires clarification: " + "; ".join(map(str, questions))
             )
 
-        normalized = copy.deepcopy(dict(plan))
         capability = self.registries.get(
             "capabilities", normalized["scenario_capability_id"]
         )
@@ -129,6 +129,33 @@ class PlanValidator:
             )
         if normalized.get("clarifications"):
             raise PlanningError("A supported executable plan cannot contain clarifications")
+        return normalized
+
+    @staticmethod
+    def _normalize_agent_shape(plan: Mapping[str, Any]) -> dict[str, Any]:
+        """Normalize narrowly defined equivalent Agent JSON before validation."""
+        normalized = copy.deepcopy(dict(plan))
+        levers = normalized.get("levers")
+        if isinstance(levers, list):
+            converted: dict[str, dict[str, Any]] = {}
+            allowed_fields = {"id", "baseline_months", "target_months"}
+            for item in levers:
+                if not isinstance(item, dict) or set(item) != allowed_fields:
+                    raise PlanningError(
+                        "Lever list items must contain exactly id, baseline_months, and target_months"
+                    )
+                lever_id = item["id"]
+                if not isinstance(lever_id, str) or not lever_id:
+                    raise PlanningError("Lever list item has an invalid id")
+                if lever_id in converted:
+                    raise PlanningError(f"Duplicate lever ID: {lever_id}")
+                converted[lever_id] = {
+                    "baseline_months": item["baseline_months"],
+                    "target_months": item["target_months"],
+                }
+            normalized["levers"] = converted
+        if normalized.get("filters") == []:
+            normalized["filters"] = {}
         return normalized
 
     def _validate_filters(self, filters: Any) -> dict[str, Any]:

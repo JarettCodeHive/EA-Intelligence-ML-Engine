@@ -22,6 +22,40 @@ def test_one_and_two_year_plans_use_same_validator(registries, plan_12, plan_24)
     )
 
 
+def test_agent_lever_list_is_normalized_to_governed_object(registries, plan_24):
+    plan = copy.deepcopy(plan_24)
+    plan["levers"] = [
+        {
+            "id": "minimum_contract_duration",
+            "baseline_months": 36,
+            "target_months": 24,
+        }
+    ]
+    plan["filters"] = []
+    validated = PlanValidator(registries).validate(plan)
+    assert validated["levers"] == {
+        "minimum_contract_duration": {
+            "baseline_months": 36.0,
+            "target_months": 24.0,
+        }
+    }
+    assert validated["filters"] == {}
+
+
+def test_agent_lever_list_with_extra_fields_is_rejected(registries, plan_24):
+    plan = copy.deepcopy(plan_24)
+    plan["levers"] = [
+        {
+            "id": "minimum_contract_duration",
+            "baseline_months": 36,
+            "target_months": 24,
+            "sql": "DROP TABLE important_data",
+        }
+    ]
+    with pytest.raises(PlanningError):
+        PlanValidator(registries).validate(plan)
+
+
 def test_unknown_formula_is_rejected(registries, plan_12):
     plan = copy.deepcopy(plan_12)
     plan["formula_ids"].append("agent_invented_formula")
