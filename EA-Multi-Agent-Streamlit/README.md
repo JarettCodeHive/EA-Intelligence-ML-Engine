@@ -1,0 +1,186 @@
+# EA Multi-Agent Streamlit
+
+A standalone Streamlit application that sends one business what-if question to two deployed Snowflake Cortex Agents:
+
+- Growth Analysis Agent
+- Operation Cost Agent
+
+The application displays both responses in separate tabs and combines them into downloadable HTML and PDF reports.
+
+## Current phase
+
+- Runs locally on Windows, Linux, or WSL.
+- Authenticates to Snowflake through `externalbrowser` SSO.
+- Reuses one Snowflake connection for both Agent calls.
+- Calls each Agent through `SNOWFLAKE.CORTEX.DATA_AGENT_RUN`.
+- Does not use a `.env` file.
+- Stores the required local configuration in `src/ea_multi_agent_streamlit/config.py`.
+
+## Application flow
+
+```text
+Business question
+    -> Streamlit
+    -> Cisco/Snowflake browser SSO
+    -> Growth Analysis Agent
+    -> Operation Cost Agent
+    -> two UI result tabs
+    -> combined HTML or PDF download
+```
+
+## Prerequisites
+
+- Python 3.10, 3.11, or 3.12.
+- Browser access for Cisco/Snowflake SSO.
+- Snowflake access to the configured account, role, warehouse, and both Agent objects.
+- Access to every semantic view, function, search service, or subagent used by the deployed Agents.
+
+## Confirm the Agent names
+
+The repository uses these hardcoded defaults:
+
+```text
+CPS_DB.CPS_CPSBIAPOC_BR.GROWTH_AGENT
+CPS_DB.CPS_CPSBIAPOC_BR.OPS_COST_AGENT
+```
+
+Before the first live run, confirm the actual deployed object names in Snowflake:
+
+```sql
+SHOW AGENTS IN SCHEMA CPS_DB.CPS_CPSBIAPOC_BR;
+```
+
+If the names differ, change only `AGENTS` in:
+
+```text
+src/ea_multi_agent_streamlit/config.py
+```
+
+The Snowflake user, role, warehouse, database, and schema are also hardcoded in that file as requested.
+
+## Windows Terminal setup
+
+Open PowerShell in Windows Terminal:
+
+```powershell
+cd C:\path\to\EA-Multi-Agent-Streamlit
+py -3.10 -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+Verify browser SSO:
+
+```powershell
+python scripts\test_connection.py
+```
+
+Call both Agents without Streamlit:
+
+```powershell
+python scripts\test_agents.py --question "What if the minimum term is reduced from three years to one year?"
+```
+
+Start the application:
+
+```powershell
+streamlit run app.py
+```
+
+## Linux or WSL setup
+
+```bash
+cd EA-Multi-Agent-Streamlit
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
+
+Verify browser SSO:
+
+```bash
+python scripts/test_connection.py
+```
+
+Call both Agents without Streamlit:
+
+```bash
+python scripts/test_agents.py \
+  --question "What if the minimum term is reduced from three years to one year?"
+```
+
+Start the application:
+
+```bash
+streamlit run app.py
+```
+
+Open the URL printed by Streamlit, normally `http://localhost:8501`.
+
+## Using the application
+
+1. Enter one business what-if question.
+2. Select **Run both Agent analyses**.
+3. Complete the Cisco/Snowflake browser login when prompted.
+4. Review the Growth and Operation Cost responses in separate tabs.
+5. Download the combined response as HTML or PDF.
+
+If one Agent fails, the other Agent's successful result remains available. The failed Agent tab and exported report show the error rather than silently omitting it.
+
+## Tests
+
+The automated tests do not call Snowflake:
+
+```bash
+python -m pytest -q
+```
+
+The live scripts are intentionally separate because they open SSO and call real Snowflake objects.
+
+## Project structure
+
+```text
+EA-Multi-Agent-Streamlit/
+├── app.py
+├── requirements.txt
+├── pyproject.toml
+├── .streamlit/
+│   └── config.toml
+├── src/ea_multi_agent_streamlit/
+│   ├── config.py
+│   ├── snowflake_client.py
+│   ├── agent_client.py
+│   ├── service.py
+│   ├── models.py
+│   └── reporting.py
+├── scripts/
+│   ├── test_connection.py
+│   └── test_agents.py
+├── tests/
+└── docs/
+    ├── ARCHITECTURE.md
+    └── SNOWFLAKE_DEPLOYMENT_GUIDE.md
+```
+
+## Security and data behavior
+
+- No password, SSO token, or client secret is stored in the repository.
+- The hardcoded user email is not a password or authentication token.
+- The request JSON is sent as a bound SQL parameter.
+- Agent object names are validated before being included in SQL.
+- The application itself executes only the Agent invocation and connection-test queries.
+- Data operations performed by an Agent depend on that deployed Agent's tools and Snowflake permissions. Configure the Agents and their tools as read-only where required.
+- Raw Agent JSON is retained only in application memory for diagnostics and is not included in downloads.
+
+## Future Snowflake deployment
+
+The next phase is documented in [docs/SNOWFLAKE_DEPLOYMENT_GUIDE.md](docs/SNOWFLAKE_DEPLOYMENT_GUIDE.md).
+
+Use Streamlit in Snowflake **container runtime** for the Agent-enabled deployment. Current Snowflake documentation states that Cortex Agents APIs are not supported from Streamlit's warehouse runtime.
+
+The main migration change is authentication: replace local `externalbrowser` SSO with the Snowflake runtime's supported session or workload identity. The UI, Agent result contracts, and report generation can remain largely unchanged.

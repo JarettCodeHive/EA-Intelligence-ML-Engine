@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EA What-If Result</title>
+  <style>
+    :root { --navy:#102a43; --blue:#1677ff; --light:#f4f7fb; --border:#d9e2ec; --muted:#627d98; --green:#18794e; --amber:#9a6700; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--light); color:#243b53; font-family:Segoe UI, Arial, sans-serif; line-height:1.5; }
+    header { background:linear-gradient(120deg,var(--navy),#245b89); color:white; padding:32px max(24px,calc((100% - 1120px)/2)); }
+    header h1 { margin:0 0 8px; }
+    header p { margin:4px 0; max-width:900px; }
+    main { max-width:1120px; margin:24px auto; padding:0 20px 40px; }
+    section { background:white; border:1px solid var(--border); border-radius:12px; padding:22px; margin:18px 0; box-shadow:0 3px 12px rgba(16,42,67,.06); }
+    h2 { color:var(--navy); margin-top:0; }
+    h3 { color:var(--navy); }
+    .status { display:inline-block; padding:4px 10px; border-radius:999px; background:#e6f6ee; color:var(--green); font-weight:700; text-transform:uppercase; font-size:12px; }
+    .metric-card { border:1px solid var(--border); border-radius:10px; padding:18px; margin:14px 0; }
+    .metric-card h3 { margin-top:0; }
+    .metric-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .metric-grid > div { background:#f8fafc; border-radius:8px; padding:14px; display:flex; flex-direction:column; }
+    .metric-label, small { color:var(--muted); }
+    .metric-grid strong { font-size:20px; margin:4px 0; }
+    .annualized { display:flex; flex-wrap:wrap; gap:16px; border-top:1px solid var(--border); margin-top:16px; padding-top:14px; }
+    .range { border-top:1px solid var(--border); margin-top:16px; padding-top:14px; }
+    .simulation { border-top:1px solid var(--border); margin-top:16px; padding-top:14px; }
+    .simulation-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:12px 0; }
+    .simulation-grid > div { background:#f8fafc; border-radius:8px; padding:10px; display:flex; flex-direction:column; }
+    .simulation-grid span { color:var(--muted); font-size:12px; }
+    .hist-row { display:grid; grid-template-columns:150px 1fr 55px; align-items:center; gap:10px; margin:5px 0; }
+    .hist-track { height:12px; background:#e8eef5; border-radius:8px; overflow:hidden; }
+    .hist-bar { height:100%; background:var(--blue); border-radius:8px; }
+    .notice { background:#fff8e6; border-left:4px solid #e6a700; padding:12px; border-radius:4px; }
+    .explanation { white-space:normal; background:#f8fafc; padding:16px; border-radius:8px; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { text-align:left; border-bottom:1px solid var(--border); padding:10px; }
+    th { background:#f8fafc; color:var(--navy); }
+    pre { overflow:auto; padding:14px; background:#0b1f33; color:#e6edf3; border-radius:8px; }
+    details summary { cursor:pointer; color:var(--blue); font-weight:600; }
+    .muted { color:var(--muted); }
+    .hash { word-break:break-all; font-family:Consolas, monospace; font-size:12px; }
+    @media(max-width:760px) { .metric-grid,.simulation-grid { grid-template-columns:1fr; } .hist-row { grid-template-columns:110px 1fr 45px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="status">complete</span>
+    <h1>EA What-If Analysis</h1>
+    <p>What if the minimum contract duration is reduced from three years to one year? Analyze Growth using number of customers and customer size.</p>
+    <p>Lens: Growth · Duration: 36.0 to 12.0 months · Customer policy: all_identified</p>
+  </header>
+  <main>
+    <section><h2>Numerical results</h2>
+    <article class="metric-card">
+      <h3>Number of Customers</h3>
+      <div class="metric-grid">
+        <div><span class="metric-label">Baseline</span><strong>7,938</strong><small>observed</small></div>
+        <div><span class="metric-label">Scenario</span><strong>8,334.9</strong><small>assumption_based</small></div>
+        <div><span class="metric-label">Change</span><strong>increase 396.9 (5.00%)</strong><small>customers</small></div>
+      </div>
+      
+      
+      
+        <div class="range"><strong>Assumption sensitivity range</strong>
+        <table><thead><tr><th>Case</th><th>Change</th><th>Customers</th><th>Evidence</th></tr></thead><tbody><tr><td>Downside</td><td>-5.00%</td><td>7,541.1</td><td>assumption_based</td></tr><tr><td>Neutral</td><td>0.00%</td><td>7,938</td><td>assumption_based</td></tr><tr><td>Moderate</td><td>5.00%</td><td>8,334.9</td><td>assumption_based</td></tr><tr><td>Upside</td><td>10.00%</td><td>8,731.8</td><td>assumption_based</td></tr></tbody></table>
+        </div>
+        
+      
+        <div class="simulation">
+          <strong>Monte Carlo assumption-based sensitivity</strong>
+          <div class="simulation-grid">
+            <div><span>P10</span><strong>7,850.07</strong></div>
+            <div><span>P50</span><strong>8,228.99</strong></div>
+            <div><span>Mean</span><strong>8,203.14</strong></div>
+            <div><span>P90</span><strong>8,511.73</strong></div>
+            <div><span>Probability above baseline</span><strong>83.16%</strong></div>
+          </div>
+          <p class="muted">10000 iterations · seed 42 · assumption_based · historically validated: False</p>
+          <div class="histogram">
+            <div class="hist-row">
+              <span>7,547–7,645</span>
+              <div class="hist-track"><div class="hist-bar" style="width:7.54%"></div></div>
+              <small>1.2%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>7,645–7,743</span>
+              <div class="hist-track"><div class="hist-bar" style="width:17.79%"></div></div>
+              <small>2.8%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>7,743–7,841</span>
+              <div class="hist-track"><div class="hist-bar" style="width:34.69%"></div></div>
+              <small>5.4%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>7,841–7,940</span>
+              <div class="hist-track"><div class="hist-bar" style="width:49.65%"></div></div>
+              <small>7.7%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>7,940–8,038</span>
+              <div class="hist-track"><div class="hist-bar" style="width:56.74%"></div></div>
+              <small>8.8%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>8,038–8,136</span>
+              <div class="hist-track"><div class="hist-bar" style="width:74.47%"></div></div>
+              <small>11.6%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>8,136–8,234</span>
+              <div class="hist-track"><div class="hist-bar" style="width:86.59%"></div></div>
+              <small>13.4%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>8,234–8,332</span>
+              <div class="hist-track"><div class="hist-bar" style="width:100.00%"></div></div>
+              <small>15.5%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>8,332–8,431</span>
+              <div class="hist-track"><div class="hist-bar" style="width:95.68%"></div></div>
+              <small>14.8%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>8,431–8,529</span>
+              <div class="hist-track"><div class="hist-bar" style="width:65.89%"></div></div>
+              <small>10.2%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>8,529–8,627</span>
+              <div class="hist-track"><div class="hist-bar" style="width:40.68%"></div></div>
+              <small>6.3%</small>
+            </div>
+            
+            <div class="hist-row">
+              <span>8,627–8,725</span>
+              <div class="hist-track"><div class="hist-bar" style="width:15.02%"></div></div>
+              <small>2.3%</small>
+            </div>
+            </div>
+        </div>
+        
+    </article>
+    
+    <article class="metric-card">
+      <h3>Customer Size</h3>
+      <div class="metric-grid">
+        <div><span class="metric-label">Baseline</span><strong>$683,211.03</strong><small>calculated</small></div>
+        <div><span class="metric-label">Scenario</span><strong>$227,737.01</strong><small>calculated</small></div>
+        <div><span class="metric-label">Change</span><strong>decrease $455,474.02 (66.67%)</strong><small>USD per customer</small></div>
+      </div>
+      
+      
+        <div class="annualized">
+          <strong>Annualized comparison</strong>
+          <span>Baseline: $227,737.01</span>
+          <span>Scenario: $227,737.01</span>
+          <span>Change: 0.00%</span>
+        </div>
+        
+      
+      
+    </article>
+    </section>
+    <section><h2>Agent explanation</h2><p>Status: <strong>rejected</strong></p><div class="notice">Agent explanation is not available. ExplanationRejected: Agent explanation introduced numbers absent from the locked result: 100</div></section>
+    <section><h2>Assumptions</h2><pre>{
+  &quot;values&quot;: {
+    &quot;customer_count_change_pct&quot;: 5.0
+  },
+  &quot;context&quot;: {
+    &quot;source&quot;: &quot;registry_default&quot;,
+    &quot;profile_id&quot;: &quot;growth_contract_duration_customer_count_v1&quot;,
+    &quot;profile_version&quot;: 1,
+    &quot;description&quot;: &quot;Approved POC sensitivity range for customer-count impact when contract duration changes and no predictive evidence is available.&quot;,
+    &quot;selected_case_id&quot;: &quot;moderate&quot;,
+    &quot;selected_case_label&quot;: &quot;Moderate&quot;,
+    &quot;historically_validated&quot;: false,
+    &quot;user_confirmed&quot;: false,
+    &quot;approval_status&quot;: &quot;approved&quot;,
+    &quot;production_ratification_required&quot;: true,
+    &quot;parameter&quot;: &quot;customer_count_change_pct&quot;,
+    &quot;formula_role&quot;: &quot;percentage_adjustment&quot;,
+    &quot;cases&quot;: [
+      {
+        &quot;id&quot;: &quot;downside&quot;,
+        &quot;label&quot;: &quot;Downside&quot;,
+        &quot;value&quot;: -5.0
+      },
+      {
+        &quot;id&quot;: &quot;neutral&quot;,
+        &quot;label&quot;: &quot;Neutral&quot;,
+        &quot;value&quot;: 0.0
+      },
+      {
+        &quot;id&quot;: &quot;moderate&quot;,
+        &quot;label&quot;: &quot;Moderate&quot;,
+        &quot;value&quot;: 5.0
+      },
+      {
+        &quot;id&quot;: &quot;upside&quot;,
+        &quot;label&quot;: &quot;Upside&quot;,
+        &quot;value&quot;: 10.0
+      }
+    ]
+  }
+}</pre></section>
+    <section><h2>Limitations</h2><ul><li>The source-row grain and deduplication key require data-owner confirmation.</li><li>TCV, ACV, customer, duration, population and customer-policy definitions are provisional until approved by their business owners.</li><li>Duration value normalization assumes value changes linearly with contract duration.</li><li>Some duration-field values conflict with durations derived from term dates.</li><li>Customer-count scenario values use a registry-approved POC sensitivity assumption, not historical evidence or an ML prediction.</li><li>Monte Carlo percentiles represent uncertainty within the approved assumption distribution; they do not make the customer-count result historically validated.</li></ul></section>
+    <section><h2>Data quality</h2><table><thead><tr><th>Check</th><th>Value</th></tr></thead><tbody><tr><td>Rows After Population Filters</td><td>6,285,973</td></tr><tr><td>Identified Customers</td><td>13,263</td></tr><tr><td>Baseline Duration Rows</td><td>1,306,955</td></tr><tr><td>Target Duration Rows</td><td>395,327</td></tr><tr><td>Duration Date Mismatch Rows</td><td>3,970,023</td></tr><tr><td>Missing Duration Rows</td><td>4,508</td></tr><tr><td>Blank Opportunity Status Rows</td><td>2,619,554</td></tr><tr><td>Remove Action Rows</td><td>1,510,398</td></tr><tr><td>Cancel Action Rows</td><td>69,502</td></tr><tr><td>Null Tcv Rows</td><td>0</td></tr><tr><td>Zero Tcv Rows</td><td>2,066,561</td></tr><tr><td>Negative Tcv Rows</td><td>1,905,277</td></tr></tbody></table></section>
+    <section><h2>Formula provenance</h2><table><thead><tr><th>Metric</th><th>Formula</th><th>Version</th><th>Evidence</th></tr></thead><tbody><tr><td>number_of_customers</td><td>percentage_adjustment_v1</td><td>1</td><td>assumption_based</td></tr><tr><td>number_of_customers</td><td>percentage_adjustment_v1</td><td>1</td><td>assumption_based</td></tr><tr><td>number_of_customers</td><td>percentage_adjustment_v1</td><td>1</td><td>assumption_based</td></tr><tr><td>number_of_customers</td><td>percentage_adjustment_v1</td><td>1</td><td>assumption_based</td></tr><tr><td>number_of_customers</td><td>percentage_adjustment_v1</td><td>1</td><td>assumption_based</td></tr><tr><td>customer_size</td><td>duration_value_normalization_v1</td><td>1</td><td>calculated</td></tr><tr><td>baseline_annualized_customer_size</td><td>duration_value_normalization_v1</td><td>1</td><td>calculated</td></tr><tr><td>target_annualized_customer_size</td><td>duration_value_normalization_v1</td><td>1</td><td>calculated</td></tr></tbody></table></section>
+    <section><h2>Simulation provenance</h2><pre>[
+  {
+    &quot;simulation_id&quot;: &quot;customer_count_monte_carlo_v1&quot;,
+    &quot;version&quot;: 1,
+    &quot;metric&quot;: &quot;number_of_customers&quot;,
+    &quot;assumption_profile_id&quot;: &quot;growth_contract_duration_customer_count_v1&quot;,
+    &quot;iterations&quot;: 10000,
+    &quot;random_seed&quot;: 42,
+    &quot;evidence_type&quot;: &quot;assumption_based&quot;,
+    &quot;historically_validated&quot;: false
+  }
+]</pre></section>
+    <section>
+      <h2>Result integrity</h2>
+      <p class="hash">SHA-256: 9eeb98f4a7362f0ff39bd68fa664b6f5ce2ec3f9cf0b06cf1273867fa90c9716</p>
+      <details><summary>Show complete JSON output</summary><pre>{
+  &quot;plan&quot;: {
+    &quot;status&quot;: &quot;supported&quot;,
+    &quot;scenario_capability_id&quot;: &quot;growth_contract_duration&quot;,
+    &quot;lens&quot;: &quot;growth&quot;,
+    &quot;metrics&quot;: [
+      &quot;number_of_customers&quot;,
+      &quot;customer_size&quot;
+    ],
+    &quot;levers&quot;: {
+      &quot;minimum_contract_duration&quot;: {
+        &quot;baseline_months&quot;: 36.0,
+        &quot;target_months&quot;: 12.0
+      }
+    },
+    &quot;filters&quot;: {},
+    &quot;formula_ids&quot;: [
+      &quot;duration_value_normalization_v1&quot;,
+      &quot;percentage_adjustment_v1&quot;
+    ],
+    &quot;customer_policy&quot;: &quot;all_identified&quot;,
+    &quot;clarifications&quot;: []
+  },
+  &quot;locked_result&quot;: {
+    &quot;payload&quot;: {
+      &quot;status&quot;: &quot;complete&quot;,
+      &quot;question&quot;: &quot;What if the minimum contract duration is reduced from three years to one year? Analyze Growth using number of customers and customer size.&quot;,
+      &quot;scenario&quot;: {
+        &quot;capability_id&quot;: &quot;growth_contract_duration&quot;,
+        &quot;capability_version&quot;: 1,
+        &quot;lens&quot;: &quot;growth&quot;,
+        &quot;lever&quot;: &quot;minimum_contract_duration&quot;,
+        &quot;baseline_duration_months&quot;: 36.0,
+        &quot;target_duration_months&quot;: 12.0,
+        &quot;baseline_duration_years&quot;: 3.0,
+        &quot;target_duration_years&quot;: 1.0,
+        &quot;customer_policy&quot;: &quot;all_identified&quot;
+      },
+      &quot;filters&quot;: {},
+      &quot;metrics&quot;: {
+        &quot;number_of_customers&quot;: {
+          &quot;label&quot;: &quot;Number of Customers&quot;,
+          &quot;unit&quot;: &quot;customers&quot;,
+          &quot;baseline&quot;: {
+            &quot;value&quot;: 7938,
+            &quot;evidence&quot;: &quot;observed&quot;
+          },
+          &quot;scenario&quot;: {
+            &quot;value&quot;: 8334.9,
+            &quot;evidence&quot;: &quot;assumption_based&quot;
+          },
+          &quot;delta&quot;: {
+            &quot;absolute&quot;: 396.89999999999964,
+            &quot;absolute_magnitude&quot;: 396.89999999999964,
+            &quot;percent&quot;: 5.0,
+            &quot;percent_magnitude&quot;: 5.0,
+            &quot;direction&quot;: &quot;increase&quot;
+          },
+          &quot;presentation&quot;: {
+            &quot;baseline&quot;: &quot;7,938&quot;,
+            &quot;scenario&quot;: &quot;8,334.9&quot;,
+            &quot;change&quot;: &quot;increase 396.9 (5.00%)&quot;
+          },
+          &quot;assumption_range&quot;: [
+            {
+              &quot;case_id&quot;: &quot;downside&quot;,
+              &quot;label&quot;: &quot;Downside&quot;,
+              &quot;change_percent&quot;: -5.0,
+              &quot;scenario_value&quot;: 7541.099999999999,
+              &quot;evidence&quot;: &quot;assumption_based&quot;,
+              &quot;presentation&quot;: &quot;7,541.1&quot;
+            },
+            {
+              &quot;case_id&quot;: &quot;neutral&quot;,
+              &quot;label&quot;: &quot;Neutral&quot;,
+              &quot;change_percent&quot;: 0.0,
+              &quot;scenario_value&quot;: 7938.0,
+              &quot;evidence&quot;: &quot;assumption_based&quot;,
+              &quot;presentation&quot;: &quot;7,938&quot;
+            },
+            {
+              &quot;case_id&quot;: &quot;moderate&quot;,
+              &quot;label&quot;: &quot;Moderate&quot;,
+              &quot;change_percent&quot;: 5.0,
+              &quot;scenario_value&quot;: 8334.9,
+              &quot;evidence&quot;: &quot;assumption_based&quot;,
+              &quot;presentation&quot;: &quot;8,334.9&quot;
+            },
+            {
+              &quot;case_id&quot;: &quot;upside&quot;,
+              &quot;label&quot;: &quot;Upside&quot;,
+              &quot;change_percent&quot;: 10.0,
+              &quot;scenario_value&quot;: 8731.800000000001,
+              &quot;evidence&quot;: &quot;assumption_based&quot;,
+              &quot;presentation&quot;: &quot;8,731.8&quot;
+            }
+          ],
+          &quot;monte_carlo&quot;: {
+            &quot;simulation_id&quot;: &quot;customer_count_monte_carlo_v1&quot;,
+            &quot;simulation_version&quot;: 1,
+            &quot;method&quot;: &quot;monte_carlo&quot;,
+            &quot;distribution&quot;: {
+              &quot;type&quot;: &quot;triangular&quot;,
+              &quot;minimum_change_pct&quot;: -5.0,
+              &quot;most_likely_change_pct&quot;: 5.0,
+              &quot;maximum_change_pct&quot;: 10.0
+            },
+            &quot;iterations&quot;: 10000,
+            &quot;random_seed&quot;: 42,
+            &quot;percentile_levels&quot;: [
+              10,
+              50,
+              90
+            ],
+            &quot;customer_count&quot;: {
+              &quot;minimum&quot;: 7546.909816688006,
+              &quot;p10&quot;: 7850.0712871017695,
+              &quot;p50&quot;: 8228.99259275918,
+              &quot;mean&quot;: 8203.14198235838,
+              &quot;p90&quot;: 8511.729805454454,
+              &quot;maximum&quot;: 8725.200059319042,
+              &quot;probability_above_baseline&quot;: 0.8316
+            },
+            &quot;change_percent&quot;: {
+              &quot;p10&quot;: -1.107693536132909,
+              &quot;p50&quot;: 3.665817495076589,
+              &quot;mean&quot;: 3.340161027442421,
+              &quot;p90&quot;: 7.227636753016549
+            },
+            &quot;histogram&quot;: [
+              {
+                &quot;lower&quot;: 7546.909816688006,
+                &quot;upper&quot;: 7645.100670240592,
+                &quot;count&quot;: 117,
+                &quot;probability&quot;: 0.0117
+              },
+              {
+                &quot;lower&quot;: 7645.100670240592,
+                &quot;upper&quot;: 7743.291523793178,
+                &quot;count&quot;: 276,
+                &quot;probability&quot;: 0.0276
+              },
+              {
+                &quot;lower&quot;: 7743.291523793178,
+                &quot;upper&quot;: 7841.482377345765,
+                &quot;count&quot;: 538,
+                &quot;probability&quot;: 0.0538
+              },
+              {
+                &quot;lower&quot;: 7841.482377345765,
+                &quot;upper&quot;: 7939.673230898351,
+                &quot;count&quot;: 770,
+                &quot;probability&quot;: 0.077
+              },
+              {
+                &quot;lower&quot;: 7939.673230898351,
+                &quot;upper&quot;: 8037.864084450937,
+                &quot;count&quot;: 880,
+                &quot;probability&quot;: 0.088
+              },
+              {
+                &quot;lower&quot;: 8037.864084450937,
+                &quot;upper&quot;: 8136.0549380035245,
+                &quot;count&quot;: 1155,
+                &quot;probability&quot;: 0.1155
+              },
+              {
+                &quot;lower&quot;: 8136.0549380035245,
+                &quot;upper&quot;: 8234.24579155611,
+                &quot;count&quot;: 1343,
+                &quot;probability&quot;: 0.1343
+              },
+              {
+                &quot;lower&quot;: 8234.24579155611,
+                &quot;upper&quot;: 8332.436645108697,
+                &quot;count&quot;: 1551,
+                &quot;probability&quot;: 0.1551
+              },
+              {
+                &quot;lower&quot;: 8332.436645108697,
+                &quot;upper&quot;: 8430.627498661283,
+                &quot;count&quot;: 1484,
+                &quot;probability&quot;: 0.1484
+              },
+              {
+                &quot;lower&quot;: 8430.627498661283,
+                &quot;upper&quot;: 8528.81835221387,
+                &quot;count&quot;: 1022,
+                &quot;probability&quot;: 0.1022
+              },
+              {
+                &quot;lower&quot;: 8528.81835221387,
+                &quot;upper&quot;: 8627.009205766455,
+                &quot;count&quot;: 631,
+                &quot;probability&quot;: 0.0631
+              },
+              {
+                &quot;lower&quot;: 8627.009205766455,
+                &quot;upper&quot;: 8725.200059319042,
+                &quot;count&quot;: 233,
+                &quot;probability&quot;: 0.0233
+              }
+            ],
+            &quot;presentation&quot;: {
+              &quot;p10&quot;: &quot;7,850.07&quot;,
+              &quot;p50&quot;: &quot;8,228.99&quot;,
+              &quot;mean&quot;: &quot;8,203.14&quot;,
+              &quot;p90&quot;: &quot;8,511.73&quot;,
+              &quot;probability_above_baseline&quot;: &quot;83.16%&quot;
+            },
+            &quot;evidence&quot;: &quot;assumption_based&quot;,
+            &quot;historically_validated&quot;: false,
+            &quot;production_ratification_required&quot;: true
+          }
+        },
+        &quot;customer_size&quot;: {
+          &quot;label&quot;: &quot;Customer Size&quot;,
+          &quot;unit&quot;: &quot;USD per customer&quot;,
+          &quot;baseline&quot;: {
+            &quot;value&quot;: 683211.0305745653,
+            &quot;evidence&quot;: &quot;calculated&quot;
+          },
+          &quot;scenario&quot;: {
+            &quot;value&quot;: 227737.01019152178,
+            &quot;evidence&quot;: &quot;calculated&quot;
+          },
+          &quot;delta&quot;: {
+            &quot;absolute&quot;: -455474.0203830435,
+            &quot;absolute_magnitude&quot;: 455474.0203830435,
+            &quot;percent&quot;: -66.66666666666666,
+            &quot;percent_magnitude&quot;: 66.66666666666666,
+            &quot;direction&quot;: &quot;decrease&quot;
+          },
+          &quot;annualized_comparison&quot;: {
+            &quot;baseline&quot;: 227737.01019152178,
+            &quot;scenario&quot;: 227737.01019152178,
+            &quot;delta_percent&quot;: 0.0,
+            &quot;delta_percent_magnitude&quot;: 0.0,
+            &quot;direction&quot;: &quot;no_change&quot;,
+            &quot;evidence&quot;: &quot;calculated&quot;
+          },
+          &quot;presentation&quot;: {
+            &quot;baseline&quot;: &quot;$683,211.03&quot;,
+            &quot;scenario&quot;: &quot;$227,737.01&quot;,
+            &quot;change&quot;: &quot;decrease $455,474.02 (66.67%)&quot;,
+            &quot;annualized_baseline&quot;: &quot;$227,737.01&quot;,
+            &quot;annualized_scenario&quot;: &quot;$227,737.01&quot;,
+            &quot;annualized_change&quot;: &quot;0.00%&quot;
+          }
+        }
+      },
+      &quot;baseline_by_customer_policy&quot;: {
+        &quot;all_identified&quot;: {
+          &quot;customer_policy&quot;: &quot;all_identified&quot;,
+          &quot;customer_count&quot;: 7938,
+          &quot;total_tcv_usd&quot;: 5423329160.700899,
+          &quot;average_tcv_per_customer_usd&quot;: 683211.0305745653,
+          &quot;total_acv_usd&quot;: 1925146012.9390154,
+          &quot;average_acv_per_customer_usd&quot;: 242522.8033432874,
+          &quot;eligible_source_rows&quot;: 1306955,
+          &quot;valid_term_date_row_coverage_pct&quot;: 99.121393
+        },
+        &quot;nonzero_tcv&quot;: {
+          &quot;customer_policy&quot;: &quot;nonzero_tcv&quot;,
+          &quot;customer_count&quot;: 7875,
+          &quot;total_tcv_usd&quot;: 5423329160.700899,
+          &quot;average_tcv_per_customer_usd&quot;: 688676.7188191618,
+          &quot;total_acv_usd&quot;: 1925148060.1154912,
+          &quot;average_acv_per_customer_usd&quot;: 244463.24572895127,
+          &quot;eligible_source_rows&quot;: 1300219,
+          &quot;valid_term_date_row_coverage_pct&quot;: 99.140991
+        },
+        &quot;positive_tcv&quot;: {
+          &quot;customer_policy&quot;: &quot;positive_tcv&quot;,
+          &quot;customer_count&quot;: 7718,
+          &quot;total_tcv_usd&quot;: 5484528527.786673,
+          &quot;average_tcv_per_customer_usd&quot;: 710615.2536650263,
+          &quot;total_acv_usd&quot;: 1946288136.6035056,
+          &quot;average_acv_per_customer_usd&quot;: 252175.19261512122,
+          &quot;eligible_source_rows&quot;: 1273238,
+          &quot;valid_term_date_row_coverage_pct&quot;: 99.129228
+        }
+      },
+      &quot;formula_provenance&quot;: [
+        {
+          &quot;formula_id&quot;: &quot;percentage_adjustment_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Apply an explicitly supplied percentage adjustment to a baseline value.&quot;,
+          &quot;inputs&quot;: {
+            &quot;baseline_value&quot;: 7938,
+            &quot;change_percent&quot;: 5.0
+          },
+          &quot;output_unit&quot;: &quot;same as baseline_value&quot;,
+          &quot;evidence_type&quot;: &quot;assumption_based&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;number_of_customers&quot;
+        },
+        {
+          &quot;formula_id&quot;: &quot;percentage_adjustment_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Apply an explicitly supplied percentage adjustment to a baseline value.&quot;,
+          &quot;inputs&quot;: {
+            &quot;baseline_value&quot;: 7938,
+            &quot;change_percent&quot;: -5.0
+          },
+          &quot;output_unit&quot;: &quot;same as baseline_value&quot;,
+          &quot;evidence_type&quot;: &quot;assumption_based&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;number_of_customers&quot;,
+          &quot;assumption_case_id&quot;: &quot;downside&quot;
+        },
+        {
+          &quot;formula_id&quot;: &quot;percentage_adjustment_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Apply an explicitly supplied percentage adjustment to a baseline value.&quot;,
+          &quot;inputs&quot;: {
+            &quot;baseline_value&quot;: 7938,
+            &quot;change_percent&quot;: 0.0
+          },
+          &quot;output_unit&quot;: &quot;same as baseline_value&quot;,
+          &quot;evidence_type&quot;: &quot;assumption_based&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;number_of_customers&quot;,
+          &quot;assumption_case_id&quot;: &quot;neutral&quot;
+        },
+        {
+          &quot;formula_id&quot;: &quot;percentage_adjustment_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Apply an explicitly supplied percentage adjustment to a baseline value.&quot;,
+          &quot;inputs&quot;: {
+            &quot;baseline_value&quot;: 7938,
+            &quot;change_percent&quot;: 5.0
+          },
+          &quot;output_unit&quot;: &quot;same as baseline_value&quot;,
+          &quot;evidence_type&quot;: &quot;assumption_based&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;number_of_customers&quot;,
+          &quot;assumption_case_id&quot;: &quot;moderate&quot;
+        },
+        {
+          &quot;formula_id&quot;: &quot;percentage_adjustment_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Apply an explicitly supplied percentage adjustment to a baseline value.&quot;,
+          &quot;inputs&quot;: {
+            &quot;baseline_value&quot;: 7938,
+            &quot;change_percent&quot;: 10.0
+          },
+          &quot;output_unit&quot;: &quot;same as baseline_value&quot;,
+          &quot;evidence_type&quot;: &quot;assumption_based&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;number_of_customers&quot;,
+          &quot;assumption_case_id&quot;: &quot;upside&quot;
+        },
+        {
+          &quot;formula_id&quot;: &quot;duration_value_normalization_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Linearly normalize a monetary value from one duration to another.&quot;,
+          &quot;inputs&quot;: {
+            &quot;value_usd&quot;: 683211.0305745653,
+            &quot;source_duration_months&quot;: 36.0,
+            &quot;target_duration_months&quot;: 12.0
+          },
+          &quot;output_unit&quot;: &quot;USD&quot;,
+          &quot;evidence_type&quot;: &quot;calculated&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;customer_size&quot;
+        },
+        {
+          &quot;formula_id&quot;: &quot;duration_value_normalization_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Linearly normalize a monetary value from one duration to another.&quot;,
+          &quot;inputs&quot;: {
+            &quot;value_usd&quot;: 683211.0305745653,
+            &quot;source_duration_months&quot;: 36.0,
+            &quot;target_duration_months&quot;: 12.0
+          },
+          &quot;output_unit&quot;: &quot;USD&quot;,
+          &quot;evidence_type&quot;: &quot;calculated&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;baseline_annualized_customer_size&quot;
+        },
+        {
+          &quot;formula_id&quot;: &quot;duration_value_normalization_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;description&quot;: &quot;Linearly normalize a monetary value from one duration to another.&quot;,
+          &quot;inputs&quot;: {
+            &quot;value_usd&quot;: 227737.01019152178,
+            &quot;source_duration_months&quot;: 12.0,
+            &quot;target_duration_months&quot;: 12.0
+          },
+          &quot;output_unit&quot;: &quot;USD&quot;,
+          &quot;evidence_type&quot;: &quot;calculated&quot;,
+          &quot;approval_status&quot;: &quot;provisional&quot;,
+          &quot;metric&quot;: &quot;target_annualized_customer_size&quot;
+        }
+      ],
+      &quot;simulation_provenance&quot;: [
+        {
+          &quot;simulation_id&quot;: &quot;customer_count_monte_carlo_v1&quot;,
+          &quot;version&quot;: 1,
+          &quot;metric&quot;: &quot;number_of_customers&quot;,
+          &quot;assumption_profile_id&quot;: &quot;growth_contract_duration_customer_count_v1&quot;,
+          &quot;iterations&quot;: 10000,
+          &quot;random_seed&quot;: 42,
+          &quot;evidence_type&quot;: &quot;assumption_based&quot;,
+          &quot;historically_validated&quot;: false
+        }
+      ],
+      &quot;assumptions&quot;: {
+        &quot;customer_count_change_pct&quot;: 5.0
+      },
+      &quot;assumption_context&quot;: {
+        &quot;source&quot;: &quot;registry_default&quot;,
+        &quot;profile_id&quot;: &quot;growth_contract_duration_customer_count_v1&quot;,
+        &quot;profile_version&quot;: 1,
+        &quot;description&quot;: &quot;Approved POC sensitivity range for customer-count impact when contract duration changes and no predictive evidence is available.&quot;,
+        &quot;selected_case_id&quot;: &quot;moderate&quot;,
+        &quot;selected_case_label&quot;: &quot;Moderate&quot;,
+        &quot;historically_validated&quot;: false,
+        &quot;user_confirmed&quot;: false,
+        &quot;approval_status&quot;: &quot;approved&quot;,
+        &quot;production_ratification_required&quot;: true,
+        &quot;parameter&quot;: &quot;customer_count_change_pct&quot;,
+        &quot;formula_role&quot;: &quot;percentage_adjustment&quot;,
+        &quot;cases&quot;: [
+          {
+            &quot;id&quot;: &quot;downside&quot;,
+            &quot;label&quot;: &quot;Downside&quot;,
+            &quot;value&quot;: -5.0
+          },
+          {
+            &quot;id&quot;: &quot;neutral&quot;,
+            &quot;label&quot;: &quot;Neutral&quot;,
+            &quot;value&quot;: 0.0
+          },
+          {
+            &quot;id&quot;: &quot;moderate&quot;,
+            &quot;label&quot;: &quot;Moderate&quot;,
+            &quot;value&quot;: 5.0
+          },
+          {
+            &quot;id&quot;: &quot;upside&quot;,
+            &quot;label&quot;: &quot;Upside&quot;,
+            &quot;value&quot;: 10.0
+          }
+        ]
+      },
+      &quot;limitations&quot;: [
+        &quot;The source-row grain and deduplication key require data-owner confirmation.&quot;,
+        &quot;TCV, ACV, customer, duration, population and customer-policy definitions are provisional until approved by their business owners.&quot;,
+        &quot;Duration value normalization assumes value changes linearly with contract duration.&quot;,
+        &quot;Some duration-field values conflict with durations derived from term dates.&quot;,
+        &quot;Customer-count scenario values use a registry-approved POC sensitivity assumption, not historical evidence or an ML prediction.&quot;,
+        &quot;Monte Carlo percentiles represent uncertainty within the approved assumption distribution; they do not make the customer-count result historically validated.&quot;
+      ],
+      &quot;data_quality&quot;: {
+        &quot;rows_after_population_filters&quot;: 6285973,
+        &quot;identified_customers&quot;: 13263,
+        &quot;baseline_duration_rows&quot;: 1306955,
+        &quot;target_duration_rows&quot;: 395327,
+        &quot;duration_date_mismatch_rows&quot;: 3970023,
+        &quot;missing_duration_rows&quot;: 4508,
+        &quot;blank_opportunity_status_rows&quot;: 2619554,
+        &quot;remove_action_rows&quot;: 1510398,
+        &quot;cancel_action_rows&quot;: 69502,
+        &quot;null_tcv_rows&quot;: 0,
+        &quot;zero_tcv_rows&quot;: 2066561,
+        &quot;negative_tcv_rows&quot;: 1905277
+      },
+      &quot;query_provenance&quot;: {
+        &quot;query_id&quot;: &quot;growth_contract_duration_baseline_v1&quot;,
+        &quot;query_version&quot;: 1,
+        &quot;source_table&quot;: &quot;CPS_DB.CPS_CPSBIAPOC_WI.EA_ALC_BOOKINGS_POSTOA_FINANCE_DATA&quot;,
+        &quot;raw_rows_returned&quot;: false,
+        &quot;read_only&quot;: true
+      },
+      &quot;registry_fingerprint&quot;: &quot;901908d372d197710a60bd83752ae1ed0424c3aef0c96294e00736230aadc021&quot;,
+      &quot;unavailable_scenario_metrics&quot;: []
+    },
+    &quot;sha256&quot;: &quot;9eeb98f4a7362f0ff39bd68fa664b6f5ce2ec3f9cf0b06cf1273867fa90c9716&quot;
+  },
+  &quot;explanation&quot;: {
+    &quot;status&quot;: &quot;rejected&quot;,
+    &quot;text&quot;: null,
+    &quot;error&quot;: &quot;ExplanationRejected: Agent explanation introduced numbers absent from the locked result: 100&quot;
+  },
+  &quot;diagnostics&quot;: {
+    &quot;planning_agent_called&quot;: true,
+    &quot;explanation_agent_called&quot;: true,
+    &quot;registry_fingerprint&quot;: &quot;901908d372d197710a60bd83752ae1ed0424c3aef0c96294e00736230aadc021&quot;,
+    &quot;raw_planning_response_available&quot;: true,
+    &quot;raw_explanation_response_available&quot;: true,
+    &quot;assumption_source&quot;: &quot;registry_default&quot;
+  }
+}</pre></details>
+    </section>
+  </main>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 The EA Generalized What-If solution is designed to answer business questions such as:
 
-> What happens to Growth if the minimum contract duration changes from three years to two years?
+> What happens to Growth if the minimum contract duration changes from three years to one year?
 
 The solution combines:
 
