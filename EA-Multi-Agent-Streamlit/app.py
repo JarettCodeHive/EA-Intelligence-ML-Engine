@@ -16,6 +16,7 @@ from ea_multi_agent_streamlit.reporting import (
     build_pdf_report,
     report_filename,
 )
+from ea_multi_agent_streamlit.runtime import detect_runtime
 from ea_multi_agent_streamlit.service import MultiAgentAnalysisService
 
 
@@ -98,6 +99,7 @@ def _render_result(report: CombinedReport) -> None:
 def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon="📊", layout="wide")
     _page_styles()
+    runtime = detect_runtime()
 
     st.title(APP_TITLE)
     st.caption(
@@ -107,18 +109,29 @@ def main() -> None:
     _render_agent_summary()
 
     with st.sidebar:
-        st.header("Local connection")
-        st.write("Authentication", "Browser SSO")
-        st.write("Account", SNOWFLAKE.account)
-        st.write("Role", SNOWFLAKE.role)
-        st.write("Warehouse", SNOWFLAKE.warehouse)
+        st.header("Execution environment")
+        st.write("Runtime", runtime.display_name)
+        if runtime.is_container:
+            st.write("Authentication", "Snowflake session token")
+            st.write("Host", runtime.snowflake_host)
+        else:
+            st.write("Authentication", "Browser SSO")
+            st.write("Account", SNOWFLAKE.account)
+            st.write("Role", SNOWFLAKE.role)
+            st.write("Warehouse", SNOWFLAKE.warehouse)
         with st.expander("Configured Agent objects"):
             for agent in AGENTS:
                 st.code(agent.qualified_name, language=None)
-        st.info(
-            "The first analysis run opens the Cisco/Snowflake browser login. "
-            "One connection is reused for both Agent calls."
-        )
+        if runtime.is_container:
+            st.info(
+                "The application uses the signed-in Snowflake session. No separate "
+                "browser SSO prompt is required."
+            )
+        else:
+            st.info(
+                "The first analysis run opens the Cisco/Snowflake browser login. "
+                "One connection is reused for both Agent calls."
+            )
 
     question = st.text_area(
         "Business what-if question",
@@ -131,11 +144,16 @@ def main() -> None:
         if not question.strip():
             st.error("Enter a business question before running the analysis.")
         else:
-            with st.spinner(
-                "Opening Snowflake SSO and running the Growth and Operation Cost Agents..."
-            ):
+            spinner_message = (
+                "Running the Growth and Operation Cost Agents in Snowflake..."
+                if runtime.is_container
+                else "Opening Snowflake SSO and running the Growth and Operation Cost Agents..."
+            )
+            with st.spinner(spinner_message):
                 try:
-                    report = MultiAgentAnalysisService(SNOWFLAKE, AGENTS).run(question)
+                    report = MultiAgentAnalysisService(
+                        SNOWFLAKE, AGENTS, runtime=runtime
+                    ).run(question)
                 except Exception as exc:
                     st.error(f"Analysis failed: {type(exc).__name__}: {exc}")
                 else:

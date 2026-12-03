@@ -7,12 +7,14 @@ A standalone Streamlit application that sends one business what-if question to t
 
 The application displays both responses in separate tabs and combines them into downloadable HTML and PDF reports.
 
-## Current phase
+## Execution modes
 
-- Runs locally on Windows, Linux, or WSL.
-- Authenticates to Snowflake through `externalbrowser` SSO.
-- Reuses one Snowflake connection for both Agent calls.
-- Calls each Agent through `SNOWFLAKE.CORTEX.DATA_AGENT_RUN`.
+- Runs locally on Windows, Linux, or WSL using `externalbrowser` SSO.
+- Runs in Snowflake container-runtime Streamlit using the injected OAuth session token.
+- Automatically detects the runtime; no manual mode toggle is required.
+- Reuses one Snowflake connector session for both local Agent calls.
+- Calls local Agents through `SNOWFLAKE.CORTEX.DATA_AGENT_RUN`.
+- Calls deployed Agents through the Cortex Agent REST API.
 - Does not use a `.env` file.
 - Stores the required local configuration in `src/ea_multi_agent_streamlit/config.py`.
 
@@ -21,7 +23,7 @@ The application displays both responses in separate tabs and combines them into 
 ```text
 Business question
     -> Streamlit
-    -> Cisco/Snowflake browser SSO
+    -> local browser SSO OR Snowflake container session
     -> Growth Analysis Agent
     -> Operation Cost Agent
     -> two UI result tabs
@@ -179,8 +181,23 @@ EA-Multi-Agent-Streamlit/
 
 ## Future Snowflake deployment
 
-The next phase is documented in [docs/SNOWFLAKE_DEPLOYMENT_GUIDE.md](docs/SNOWFLAKE_DEPLOYMENT_GUIDE.md).
+Snowflake container deployment is implemented and documented in [docs/SNOWFLAKE_DEPLOYMENT_GUIDE.md](docs/SNOWFLAKE_DEPLOYMENT_GUIDE.md).
 
 Use Streamlit in Snowflake **container runtime** for the Agent-enabled deployment. Current Snowflake documentation states that Cortex Agents APIs are not supported from Streamlit's warehouse runtime.
 
-The main migration change is authentication: replace local `externalbrowser` SSO with the Snowflake runtime's supported session or workload identity. The UI, Agent result contracts, and report generation can remain largely unchanged.
+Deployment resources are provided in:
+
+```text
+snowflake.yml
+snowflake/admin_setup.sql
+snowflake/post_deploy.sql
+snowflake/verify_access.sql
+```
+
+After the administrator completes the prerequisites, deploy from the repository root:
+
+```bash
+snow streamlit deploy --open
+```
+
+Inside Snowflake, the application reads `/snowflake/session/token` and calls both Cortex Agents with the signed-in Snowflake context. It does not use the hardcoded local user or `externalbrowser` configuration.

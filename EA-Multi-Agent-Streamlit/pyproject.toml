@@ -10,6 +10,7 @@ requires-python = ">=3.10,<3.13"
 dependencies = [
   "markdown>=3.6,<4",
   "reportlab>=4.2,<5",
+  "requests>=2.32,<3",
   "snowflake-connector-python[secure-local-storage]>=3.12,<5",
   "streamlit>=1.40,<2",
 ]

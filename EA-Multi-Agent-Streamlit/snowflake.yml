@@ -1,0 +1,22 @@
+definition_version: 2
+
+entities:
+  ea_multi_agent_streamlit:
+    type: streamlit
+    identifier:
+      name: EA_MULTI_AGENT_STREAMLIT
+      database: CPS_DB
+      schema: CPS_CPSBIAPOC_BR
+    query_warehouse: CPS_CPSBIAPOC_ETL_WH
+    compute_pool: EA_STREAMLIT_POOL
+    runtime_name: SYSTEM$ST_CONTAINER_RUNTIME_PY3_11
+    main_file: app.py
+    external_access_integrations:
+      - EA_STREAMLIT_PYPI_EAI
+    artifacts:
+      - app.py
+      - pyproject.toml
+      - src: src/ea_multi_agent_streamlit/*.py
+        dest: src/ea_multi_agent_streamlit/
+      - src: .streamlit/config.toml
+        dest: .streamlit/config.toml

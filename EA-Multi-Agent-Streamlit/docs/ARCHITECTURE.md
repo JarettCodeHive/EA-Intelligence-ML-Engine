@@ -1,15 +1,20 @@
 # Architecture
 
-## Local phase
+## Dual-runtime flow
 
 ```mermaid
 flowchart TD
     U[User enters one what-if question] --> UI[Streamlit application]
-    UI --> SSO[Snowflake browser SSO]
+    UI --> R{Execution runtime}
+    R --> SSO[Local browser SSO]
+    R --> TOK[Snowflake container token]
     SSO --> C[One Snowflake connection]
+    TOK --> REST[Cortex Agent REST API]
 
     C --> G[Growth Analysis Agent]
     C --> O[Operation Cost Agent]
+    REST --> G
+    REST --> O
 
     G --> GR[Growth response]
     O --> OR[Operation Cost response]
@@ -21,7 +26,7 @@ flowchart TD
     UI --> P[PDF download]
 ```
 
-The local application calls both deployed Cortex Agent objects through `SNOWFLAKE.CORTEX.DATA_AGENT_RUN`. One external-browser SSO connection is opened for an analysis run and reused sequentially for both calls.
+Local mode calls both Agent objects through `SNOWFLAKE.CORTEX.DATA_AGENT_RUN` and reuses one external-browser SSO connection. Snowflake container mode reads the injected OAuth session token for each request and calls each Agent's REST endpoint. Runtime selection is automatic.
 
 ## Responsibilities
 
@@ -29,7 +34,8 @@ The local application calls both deployed Cortex Agent objects through `SNOWFLAK
 |---|---|
 | Streamlit UI | Collect the question, render both responses, and expose downloads |
 | Snowflake connector | Authenticate locally through Cisco browser SSO |
-| Agent client | Build the Agent request and execute `DATA_AGENT_RUN` |
+| Local Agent client | Execute `DATA_AGENT_RUN` through the connector session |
+| Container Agent client | Call the Cortex Agent REST endpoint with the Snowflake session token |
 | Growth Agent | Return the configured Growth analysis |
 | Operation Cost Agent | Return the configured cost-to-serve analysis |
 | Reporting module | Combine both results into HTML and PDF bytes |
@@ -40,6 +46,6 @@ Each Agent call has its own result status. If one Agent fails, the application p
 
 ## Configuration boundary
 
-Phase one intentionally stores connection and Agent object names in `src/ea_multi_agent_streamlit/config.py`. There is no `.env` file. The application validates both Agent names as three-part Snowflake identifiers before using them in SQL.
+Local connection settings and Agent names are stored in `src/ea_multi_agent_streamlit/config.py`. There is no `.env` file. Container mode ignores the local user/authenticator and uses the Snowflake-provided host and token. The application validates both Agent names as three-part Snowflake identifiers.
 
 The request body and business question are passed as a bound SQL parameter. Only the validated Agent object name is inserted into the SQL statement.

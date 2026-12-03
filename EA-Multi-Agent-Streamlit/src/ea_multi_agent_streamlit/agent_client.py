@@ -4,11 +4,19 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
 from typing import Any
 
-from .config import AgentConfig, validate_qualified_name
+import requests
+
+from .config import (
+    AGENT_REQUEST_TIMEOUT_SECONDS,
+    AgentConfig,
+    validate_qualified_name,
+)
 from .errors import AgentCallError
 from .models import AgentResult
+from .runtime import RuntimeContext
 
 
 def build_request_body(question: str) -> dict[str, Any]:
@@ -78,7 +86,9 @@ def extract_warnings(payload: dict[str, Any]) -> tuple[str, ...]:
     return tuple(values)
 
 
-class CortexAgentClient:
+class LocalSqlCortexAgentClient:
+    """Use the authenticated local connector session and DATA_AGENT_RUN."""
+
     def run(self, connection: Any, agent: AgentConfig, question: str) -> AgentResult:
         validate_qualified_name(agent.qualified_name)
         request_json = json.dumps(
@@ -126,3 +136,98 @@ class CortexAgentClient:
             warnings=extract_warnings(payload),
             raw_response=payload,
         )
+
+
+def _normalize_host(host: str) -> str:
+    return host.removeprefix("https://").removeprefix("http://").rstrip("/")
+
+
+def _read_session_token(token_path: Path) -> str:
+    try:
+        token = token_path.read_text(encoding="utf-8").strip()
+    except OSError as exc:
+        raise AgentCallError(
+            f"Unable to read the Snowflake container session token: {exc}"
+        ) from exc
+    if not token:
+        raise AgentCallError("Snowflake container session token is empty")
+    return token
+
+
+class ContainerRestCortexAgentClient:
+    """Call Cortex Agents with Snowflake's injected container OAuth token."""
+
+    def __init__(
+        self,
+        runtime: RuntimeContext,
+        *,
+        timeout_seconds: int = AGENT_REQUEST_TIMEOUT_SECONDS,
+    ):
+        if not runtime.is_container or not runtime.snowflake_host or not runtime.token_path:
+            raise ValueError("Container Agent client requires a Snowflake container runtime")
+        self.host = _normalize_host(runtime.snowflake_host)
+        self.token_path = runtime.token_path
+        self.timeout_seconds = timeout_seconds
+
+    def run(self, connection: Any, agent: AgentConfig, question: str) -> AgentResult:
+        del connection  # Container authentication does not use a connector session.
+        validate_qualified_name(agent.qualified_name)
+        database, schema, name = agent.qualified_name.split(".")
+        endpoint = (
+            f"https://{self.host}/api/v2/databases/{database}"
+            f"/schemas/{schema}/agents/{name}:run"
+        )
+        token = _read_session_token(self.token_path)
+        started = time.perf_counter()
+        try:
+            response = requests.post(
+                endpoint,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "X-Snowflake-Authorization-Token-Type": "OAUTH",
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                json=build_request_body(question),
+                timeout=self.timeout_seconds,
+            )
+        except requests.RequestException as exc:
+            raise AgentCallError(
+                f"{agent.display_name} request failed: {exc}"
+            ) from exc
+        elapsed = time.perf_counter() - started
+
+        if not response.ok:
+            body = response.text[:2_000]
+            raise AgentCallError(
+                f"{agent.display_name} returned HTTP {response.status_code}: {body}"
+            )
+        try:
+            payload = response.json()
+        except requests.JSONDecodeError as exc:
+            raise AgentCallError(
+                f"{agent.display_name} returned invalid JSON: {exc}"
+            ) from exc
+        if not isinstance(payload, dict):
+            raise AgentCallError(
+                f"{agent.display_name} returned {type(payload).__name__}, expected an object"
+            )
+
+        text = extract_response_text(payload)
+        if not text:
+            raise AgentCallError(f"{agent.display_name} response contained no text")
+
+        return AgentResult(
+            key=agent.key,
+            display_name=agent.display_name,
+            qualified_name=agent.qualified_name,
+            status="complete",
+            response_text=text,
+            elapsed_seconds=elapsed,
+            warnings=extract_warnings(payload),
+            raw_response=payload,
+        )
+
+
+# Backward-compatible name for code that imported the original local client.
+CortexAgentClient = LocalSqlCortexAgentClient

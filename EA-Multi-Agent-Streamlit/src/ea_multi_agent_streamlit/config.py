@@ -13,6 +13,7 @@ from .errors import ConfigurationError
 
 
 APP_TITLE = "EA Multi-Agent What-If Analysis"
+AGENT_REQUEST_TIMEOUT_SECONDS = 900
 DEFAULT_QUESTION = (
     "What if the minimum term is reduced from three years to one year? "
     "What would be the impact on Growth and Operation Cost?"
@@ -66,7 +67,8 @@ class AgentConfig:
         validate_qualified_name(self.qualified_name)
 
 
-# Local SSO connection settings. These are intentionally hardcoded for phase one.
+# Local-only SSO settings. Snowflake container mode ignores these values and
+# uses the Snowflake-provided session token instead.
 SNOWFLAKE = SnowflakeConfig(
     account="cisco.us-east-1",
     user="JARRODRI@CISCO.COM",
