@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from .errors import ConfigurationError
 
 
-APP_TITLE = "EA Multi-Agent What-If Analysis"
+APP_TITLE = "EA What-If Analysis"
 AGENT_REQUEST_TIMEOUT_SECONDS = 900
 DEFAULT_QUESTION = (
     "What if the minimum term is reduced from three years to one year? "
@@ -85,13 +85,13 @@ SNOWFLAKE = SnowflakeConfig(
 AGENTS = (
     AgentConfig(
         key="growth",
-        display_name="Growth Analysis Agent",
+        display_name="Growth Analysis",
         qualified_name="CPS_DB.CPS_CPSBIAPOC_BR.GROWTH_AGENT",
         description="Commercial Growth, customer, contract-term, and TCV analysis.",
     ),
     AgentConfig(
         key="ops_cost",
-        display_name="Operation Cost Agent",
+        display_name="Operation Cost",
         qualified_name="CPS_DB.CPS_CPSBIAPOC_BR.OPS_COST_AGENT",
         description="Cost-to-serve, case-volume, staffing, and cost-efficiency analysis.",
     ),

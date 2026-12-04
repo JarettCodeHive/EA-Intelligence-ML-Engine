@@ -21,7 +21,7 @@ def _report() -> CombinedReport:
         results=(
             AgentResult(
                 key="growth",
-                display_name="Growth Analysis Agent",
+                display_name="Growth Analysis",
                 qualified_name="DB.SCHEMA.GROWTH_AGENT",
                 status="complete",
                 response_text=response,
@@ -29,7 +29,7 @@ def _report() -> CombinedReport:
             ),
             AgentResult(
                 key="ops_cost",
-                display_name="Operation Cost Agent",
+                display_name="Operation Cost",
                 qualified_name="DB.SCHEMA.OPS_AGENT",
                 status="error",
                 response_text=None,
@@ -43,8 +43,8 @@ def _report() -> CombinedReport:
 def test_html_contains_both_agent_sections_and_escapes_raw_html():
     report = _report()
     html = build_html_report(report).decode("utf-8")
-    assert "Growth Analysis Agent" in html
-    assert "Operation Cost Agent" in html
+    assert "Growth Analysis" in html
+    assert "Operation Cost" in html
     assert "Test failure" in html
     assert report.question in html
     assert "&lt;script&gt;" in html

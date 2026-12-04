@@ -11,8 +11,8 @@ flowchart TD
     SSO --> C[One Snowflake connection]
     TOK --> REST[Cortex Agent REST API]
 
-    C --> G[Growth Analysis Agent]
-    C --> O[Operation Cost Agent]
+    C --> G[Growth Analysis]
+    C --> O[Operation Cost]
     REST --> G
     REST --> O
 
@@ -37,7 +37,7 @@ Local mode calls both Agent objects through `SNOWFLAKE.CORTEX.DATA_AGENT_RUN` an
 | Local Agent client | Execute `DATA_AGENT_RUN` through the connector session |
 | Container Agent client | Call the Cortex Agent REST endpoint with the Snowflake session token |
 | Growth Agent | Return the configured Growth analysis |
-| Operation Cost Agent | Return the configured cost-to-serve analysis |
+| Operation Cost | Return the configured cost-to-serve analysis |
 | Reporting module | Combine both results into HTML and PDF bytes |
 
 ## Failure isolation

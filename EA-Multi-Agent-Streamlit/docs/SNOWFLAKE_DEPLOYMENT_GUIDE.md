@@ -22,7 +22,7 @@ flowchart TD
     B -- Yes --> C[Read Snowflake session token]
     C --> CR[Call Cortex Agent REST API]
     LS --> G[Growth Agent]
-    LS --> O[Operation Cost Agent]
+    LS --> O[Operation Cost]
     CR --> G
     CR --> O
     G --> UI[Streamlit result tabs]

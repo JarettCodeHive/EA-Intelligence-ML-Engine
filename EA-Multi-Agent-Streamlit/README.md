@@ -2,10 +2,10 @@
 
 A standalone Streamlit application that sends one business what-if question to two deployed Snowflake Cortex Agents:
 
-- Growth Analysis Agent
-- Operation Cost Agent
+- Growth Analysis
+- Operation Cost
 
-The application displays both responses in separate tabs and combines them into downloadable HTML and PDF reports.
+The application displays both responses in separate tabs and combines them into downloadable HTML and PDF reports. Each result tab begins with user-editable Foundational and AI Analysis parameters. Values are prefilled when an Agent follows the documented structured response contract and remain blank otherwise.
 
 ## Execution modes
 
@@ -24,8 +24,8 @@ The application displays both responses in separate tabs and combines them into 
 Business question
     -> Streamlit
     -> local browser SSO OR Snowflake container session
-    -> Growth Analysis Agent
-    -> Operation Cost Agent
+    -> Growth Analysis
+    -> Operation Cost
     -> two UI result tabs
     -> combined HTML or PDF download
 ```
@@ -127,10 +127,13 @@ Open the URL printed by Streamlit, normally `http://localhost:8501`.
 ## Using the application
 
 1. Enter one business what-if question.
-2. Select **Run both Agent analyses**.
+2. Select **Run Analyses**.
 3. Complete the Cisco/Snowflake browser login when prompted.
 4. Review the Growth and Operation Cost responses in separate tabs.
-5. Download the combined response as HTML or PDF.
+5. Edit the parameters in either section and select **Run analysis** to recalculate that Agent's analysis.
+6. Download the combined response from the top of the results or download an individual Agent response from its section as HTML or PDF.
+
+The editable response fields and expected Agent JSON are documented in [docs/AGENT_RESPONSE_CONTRACT.md](docs/AGENT_RESPONSE_CONTRACT.md).
 
 If one Agent fails, the other Agent's successful result remains available. The failed Agent tab and exported report show the error rather than silently omitting it.
 
@@ -166,6 +169,7 @@ EA-Multi-Agent-Streamlit/
 ├── tests/
 └── docs/
     ├── ARCHITECTURE.md
+    ├── AGENT_RESPONSE_CONTRACT.md
     └── SNOWFLAKE_DEPLOYMENT_GUIDE.md
 ```
 

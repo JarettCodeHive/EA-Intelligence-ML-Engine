@@ -45,6 +45,20 @@ class MultiAgentAnalysisService:
             results=tuple(results),
         )
 
+    def run_agent(self, agent: AgentConfig, question: str) -> AgentResult:
+        """Run one configured Agent, used for section-level recalculation."""
+
+        if not question.strip():
+            raise ValueError("Question cannot be blank")
+
+        if self.runtime.is_container:
+            client = ContainerRestCortexAgentClient(self.runtime)
+            return self._run_one(client, None, agent, question)
+
+        client = LocalSqlCortexAgentClient()
+        with self.connection_factory.connect() as connection:
+            return self._run_one(client, connection, agent, question)
+
     @staticmethod
     def _run_one(
         client: object,

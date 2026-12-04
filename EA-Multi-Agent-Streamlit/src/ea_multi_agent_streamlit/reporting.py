@@ -24,6 +24,7 @@ from reportlab.platypus import (
 )
 
 from .models import AgentResult, CombinedReport
+from .response_contract import parse_agent_response
 
 
 def _safe_markdown(value: str) -> str:
@@ -34,7 +35,7 @@ def _safe_markdown(value: str) -> str:
 
 def _result_markdown(result: AgentResult) -> str:
     if result.response_text:
-        return result.response_text
+        return parse_agent_response(result.key, result.response_text).analysis_markdown
     return f"**Agent call failed:** {result.error or 'No response was returned.'}"
 
 
@@ -99,7 +100,7 @@ def build_html_report(report: CombinedReport) -> bytes:
 <body>
   <main>
     <section class="report-header">
-      <h1>EA Multi-Agent What-If Analysis</h1>
+      <h1>EA What-If Analysis</h1>
       <p class="meta">Generated {html.escape(generated)}</p>
       <h3>Business question</h3>
       <div class="question">{html.escape(report.question)}</div>
@@ -290,11 +291,11 @@ def build_pdf_report(report: CombinedReport) -> bytes:
         leftMargin=15 * mm,
         topMargin=15 * mm,
         bottomMargin=15 * mm,
-        title="EA Multi-Agent What-If Analysis",
+        title="EA What-If Analysis",
         author="EA Multi-Agent Streamlit",
     )
     story: list[object] = [
-        Paragraph("EA Multi-Agent What-If Analysis", styles["Title"]),
+        Paragraph("EA What-If Analysis", styles["Title"]),
         Paragraph(
             f"Generated {report.generated_at.strftime('%Y-%m-%d %H:%M:%S UTC')}",
             styles["Meta"],
